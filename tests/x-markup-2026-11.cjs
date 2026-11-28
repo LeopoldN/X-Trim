@@ -28,7 +28,7 @@ const home=`<html><body style="background:rgb(0,0,0);color:rgb(231,233,234)"><he
  <div class="composer"><div data-testid="tweetTextarea_0">What’s happening?</div><div data-testid="toolBar"><nav><div><div data-testid="ScrollSnap-SwipeableList"><div role="tablist" data-testid="ScrollSnap-List"><div role="presentation"><button aria-label="Add photos">P</button></div></div></div></div></nav></div></div>
  <section role="region"><div>${post(1,'alpha',{ad:true})}${post(2,'me')}${post(3,'beta',{quote:photos})}</div></section>
  <div data-testid="analytics-preview" style="background-color:rgba(29,155,240,0.14)"><span>Private to you</span></div>
-</div></div>${sidebar}</div></main><div id="layers"></div></body></html>`;
+</div></div>${sidebar}</div></main><div id="layers"><div style="position:absolute;bottom:0;right:0;width:1200px;pointer-events:none"><div data-testid="GrokDrawer" style="width:400px;display:flex;justify-content:flex-end"><button data-testid="GrokDrawerHeader" style="width:55px;height:55px;background:rgba(0,0,0,.65)">G</button></div><div data-testid="chat-drawer-root" style="width:400px;display:flex;justify-content:flex-end"><button data-testid="chat-drawer-main" style="width:55px;height:55px;background:rgba(0,0,0,.65)">C</button></div></div></div></body></html>`;
 const opened=`<html><body><header role="banner"><nav><a data-testid="AppTabBar_Profile_Link" href="/me">Me</a></nav></header><main role="main"><div data-testid="primaryColumn"><section role="region">${post(9,'alpha',{views:true,quote})}</section></div></main><div id="layers"></div></body></html>`;
 const profile=handle=>`<html><body><header role="banner"><nav><a data-testid="AppTabBar_Profile_Link" href="/me">Me</a></nav></header><main role="main"><div data-testid="primaryColumn"><div data-testid="UserName"><span>${handle}</span><span>@${handle}</span></div>
  <div><div data-testid="ownProfileMoneyCoreWidget">$</div><button data-testid="paymentsFromProfile" aria-label="Send or Request">$</button><button data-testid="userActions" aria-label="More">⋯</button></div>
@@ -84,9 +84,12 @@ let browser;
  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-xtrim-theme'));
  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('[data-testid="analytics-preview"]')).backgroundColor),'color(srgb 0.843137 0.6 0.129412 / 0.14)');
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-xtrim-feed-tabs]')].map(l=>!!l.closest('article'))),[false],'only the Home tab bar is themed as feed tabs');
+ // The floating Grok and Chat roots are wide see-through boxes; only their buttons take a fill.
+ assert.deepEqual(await page.evaluate(()=>['GrokDrawer','chat-drawer-root'].map(id=>getComputedStyle(document.querySelector(`[data-testid="${id}"]`)).backgroundColor)),['rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'no dark blocks beside the floating buttons');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('[data-testid="chat-drawer-main"]')).backgroundColor),'rgb(60, 56, 54)','the Chat button takes the surface color');
 
  // Density: the nested empty spacer above each post shrinks.
  await load('https://x.com/home',home,{enabled:true,density:'compact'},['content/theme-extras.js']);
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('.spacer')].map(s=>s.getBoundingClientRect().height)),[4,4,4]);
- await browser.close();console.log('PASS Nov 2026 X markup: right column offers and news, Ad label, writer mode, own posts, opened-post views and quoted times, X Money buttons, Subs tab, blue washes, photo rows and spacing');
+ await browser.close();console.log('PASS Nov 2026 X markup: right column offers and news, Ad label, writer mode, own posts, opened-post views and quoted times, X Money buttons, Subs tab, blue washes, photo rows, floating buttons and spacing');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>browser?.close());
