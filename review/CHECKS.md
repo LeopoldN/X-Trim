@@ -7,6 +7,13 @@ Checked November 12, 2026. 0.7.4 = 0.7.2 plus an optional Posts setting, "Seamle
 - `content/usability.js` sets one more root flag from the new `seamlessPhotos` preference, and `content/usability.css` removes the 4px gap and the inner borders and rounded corners in X's multi-photo scroll row behind that flag. CSS only; X's own scrolling is unchanged.
 - No new files in the package, permissions, requests, hosts or data destinations.
 
+## Rerun for 0.7.3
+
+Checked October 25, 2026. 0.7.3 = 0.7.2 plus a fix in `content/theme.js`. These are local pre-update checks, not Mozilla approval.
+
+- Community Notes header: every page under `/i/communitynotes` now gets the same themed sticky header as other pages. X paints that header with a translucent blurred layer the color mapper skips, so a custom theme left it light grey with unreadable text. The Community Notes tabs use the themed tab bar, and accent pills inside any themed header keep their fill.
+- No new permissions, requests, hosts or data destinations.
+
 ## Rerun for 0.7.2
 
 Checked October 25, 2026. 0.7.2 = 0.7.1 plus fixes in `content/account-details.css`, `content/account-details.js` and `content/theme.js`. These are local pre-update checks, not Mozilla approval.
