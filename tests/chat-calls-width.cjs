@@ -26,6 +26,10 @@ const shell=`<div id="react-root" style="display:flex;flex-direction:row;width:1
  const after=async fn=>{await page.evaluate(fn);await page.waitForTimeout(60);return measure();};
  const native=await after(()=>document.body.append(document.createElement('i')));
  assert(native.column>1500,'by default the Chat page still fills the window, even with Hide right column on');
+ // General custom widths size the feed, never the full Chat page: X shows its two panes side by side there.
+ const general=await after(()=>set({customWidths:true,feedWidth:640,navWidth:260}));
+ assert(general.column>1300,'custom feed width does not squeeze the Chat page');
+ await after(()=>set({customWidths:false}));
  const chat=await after(()=>set({chatCustomWidth:true,chatWidth:900}));
  assert.deepEqual([chat.column,chat.inner],[900,900],'Chat page uses its own width');
  assert.equal(chat.header,native.header,'Chat keeps X’s own icon rail');

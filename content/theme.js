@@ -34,6 +34,9 @@
   const creatorMuted=new Set(['75,85,99','156,163,175','115,115,115','163,163,163']);
   const inCreatorStudio=element=>/^\/i\/jf\/creators\/studio\/?$/.test(xtrimPagePath())&&!!element.closest('.jf-element');
   function rgb(value) {const m=value.match(/^rgba?\((\d+)[, ]+\s*(\d+)[, ]+\s*(\d+)(?:\s*[,/]\s*([\d.]+))?\)$/);return m&&(!m[4]||Number(m[4])===1)?m.slice(1,4).map(Number).join(','):null;}
+  // X tints some boxes with a see-through wash of its blue (unread notifications, the
+  // profile's "Private to you" analytics card). Those follow the accent at the same strength.
+  function blueWash(value) {const m=value.match(/^rgba\(29, (?:155, 240|161, 242), ([\d.]+)\)$/);const alpha=m?Number(m[1]):0;return alpha>0&&alpha<1?alpha:0;}
   function tag(element) {
     if(element instanceof SVGElement) {
       if(element.closest('[data-testid="icon-verified"],a[aria-label="X"],a[aria-label="Twitter"],.xtrim-download,[data-xtrim-about],[data-testid="tweetPhoto"],[data-testid="videoPlayer"]'))return;
@@ -74,6 +77,7 @@
       if(base.has(bg))element.setAttribute('data-xtrim-theme-bg','background');
       else if(surfaces.has(bg))element.setAttribute('data-xtrim-theme-bg','surface');
       else if(bg==='29,155,240'||bg==='29,161,242')element.setAttribute('data-xtrim-theme-bg','accent');
+      else if(blueWash(css.backgroundColor))element.setAttribute('data-xtrim-theme-bg','accent-wash');
     }
     if(!element.hasAttribute('data-xtrim-theme-text')) {
       if(primary.has(color))element.setAttribute('data-xtrim-theme-text','text');
@@ -140,11 +144,16 @@
         if(getComputedStyle(node).position==='sticky')break;
       }
     }
-    const profileHeader=/^\/[a-z0-9_]{1,15}(?:\/(?:with_replies|media|likes|highlights|articles|all|reposts|superfollows|affiliates))?\/?$/i.test(pagePath)&&!!document.querySelector?.('[data-testid="primaryColumn"] [data-testid="UserName"]');
+    const profileHeader=/^\/[a-z0-9_]{1,15}(?:\/(?:with_replies|media|likes|highlights|articles|all|reposts|superfollows|subs|affiliates))?\/?$/i.test(pagePath)&&!!document.querySelector?.('[data-testid="primaryColumn"] [data-testid="UserName"]');
     const aboutHeader=/^\/[a-z0-9_]{1,15}\/about\/?$/i.test(pagePath);
     const notificationsHeader=/^\/notifications(?:\/mentions)?\/?$/.test(pagePath);
     const historyHeader=/^\/i\/history(?:\/likes)?\/?$/.test(pagePath);
     const communitiesHeader=/^\/(?:i|[a-z0-9_]{1,15})\/communities(?:\/explore)?\/?$/i.test(pagePath);
+    // Community Notes is a small app of its own: every page under it shares one sticky header,
+    // with a back button on some pages and the Needs your help / New / Rated helpful tabs on the home page.
+    const communityNotesHeader=/^\/i\/communitynotes(?:\/|$)/.test(pagePath);
+    // Pages whose header may have no back button, so the walk starts from the column's first heading.
+    const headingHeader=notificationsHeader||historyHeader||communitiesHeader||communityNotesHeader;
     document.querySelectorAll('[data-xtrim-account-section]').forEach(node=>node.removeAttribute('data-xtrim-account-section'));
     if(/^\/settings(?:\/|$)/.test(pagePath)) {
       // Settings has two independently labelled sections instead of a primaryColumn.
@@ -159,10 +168,10 @@
         }
       });
     }
-    if(/\/status\/\d+/.test(pagePath)||profileHeader||aboutHeader||notificationsHeader||historyHeader||communitiesHeader) {
+    if(/\/status\/\d+/.test(pagePath)||profileHeader||aboutHeader||headingHeader) {
       const column=document.querySelector?.('[data-testid="primaryColumn"]');
       const back=column?.querySelector('button[aria-label="Back"],[role="button"][aria-label="Back"]');
-      const heading=(notificationsHeader||historyHeader||communitiesHeader)?column?.querySelector('h2[role="heading"]'):null;
+      const heading=headingHeader?column?.querySelector('h2[role="heading"]'):null;
       for(let node=(back||heading)?.parentElement;node&&node!==column;node=node.parentElement) {
         if(node.querySelector('article'))break;
         if(node.querySelector('h2,[role="heading"]'))node.setAttribute('data-xtrim-post-header','');
@@ -171,10 +180,11 @@
     }
     document.querySelectorAll('[data-xtrim-feed-tabs]').forEach(node=>node.removeAttribute('data-xtrim-feed-tabs'));
     document.querySelectorAll('[data-xtrim-feed-tab-chrome]').forEach(node=>node.removeAttribute('data-xtrim-feed-tab-chrome'));
-    if(/^\/home\/?$/.test(pagePath)||/^\/i\/lists\/\d+\/?$/.test(pagePath)||notificationsHeader||historyHeader||communitiesHeader) {
+    if(/^\/home\/?$/.test(pagePath)||/^\/i\/lists\/\d+\/?$/.test(pagePath)||headingHeader) {
       const tabsSelector=communitiesHeader?'[data-testid="primaryColumn"] nav[aria-label="My Communities"] [role="tablist"]':historyHeader?'[data-testid="primaryColumn"] nav[aria-label="History timelines"] [role="tablist"]':'[data-testid="primaryColumn"] [role="tablist"]';
       document.querySelectorAll(tabsSelector).forEach(list=>{
-        if(list.closest('[data-testid="toolBar"]'))return;
+        // The composer's toolbar and a post's photo row use the same scrolling tab list.
+        if(list.closest('[data-testid="toolBar"],article'))return;
         list.setAttribute('data-xtrim-feed-tabs','');
         const nav=list.closest('nav');
         if(nav)(nav.parentElement||nav).setAttribute('data-xtrim-feed-tab-chrome','');
@@ -207,6 +217,7 @@
     for(const [key,value]of Object.entries(palette)) {
       css+=`html[data-xtrim-theme] [data-xtrim-theme-bg="${key}"]{background-color:${value} !important;}html[data-xtrim-theme] [data-xtrim-theme-text="${key}"]{color:${value} !important;}`;
     }
+    css+=`html[data-xtrim-theme] [data-xtrim-theme-bg="accent-wash"]{background-color:color-mix(in srgb, ${palette.accent} 14%, transparent) !important;}`;
     css+=`html[data-xtrim-theme] [data-xtrim-theme-border]{border-color:${palette.border} !important;}`;
     css+=`html[data-xtrim-theme] [data-xtrim-post-contrast="dark"],html[data-xtrim-theme] [data-xtrim-post-contrast="dark"] *{color:#000000 !important;}html[data-xtrim-theme] [data-xtrim-post-contrast="light"],html[data-xtrim-theme] [data-xtrim-post-contrast="light"] *{color:#FFFFFF !important;}`;
     const customColor=(key,fallback)=>/^#[a-f0-9]{6}$/i.test(preferences.themeCustom?.[key])?preferences.themeCustom[key]:fallback;
@@ -237,12 +248,16 @@
     const shadowVars=Object.entries(grokVars).map(([key,value])=>`${key}:${value} !important;`).join('');
     // Set the palette where X declares it, so components that locally remap a token (secondary buttons) keep working.
     const shadowCss=`:host,[data-theme],.dark-theme,.light-theme{${shadowVars}color-scheme:${luminance>.5?'light':'dark'} !important;}.text-primary{color:${palette.text} !important;}.text-secondary,.text-muted-foreground{color:${palette.muted} !important;}[contenteditable="true"]{color:${palette.text} !important;caret-color:${palette.accent} !important;}svg{color:${icons} !important;}.bg-primary.rounded-2xl{border-color:${palette.border} !important;}`;
-    css+=`${grok}{background:${palette.background} !important;color:${palette.text} !important;border-color:${palette.border} !important;}${grok} .text-primary{color:${palette.text} !important;}${grok} .text-secondary,${grok} .text-muted-foreground{color:${palette.muted} !important;}${grok} [contenteditable="true"]{color:${palette.text} !important;caret-color:${palette.accent} !important;}${grok} [data-testid="GrokDrawerHeader"]{background:${customColor('tabBackground',palette.background)} !important;}${grok} [data-testid="GrokDrawerHeader"] div{background-color:transparent !important;}${grok} [data-testid="GrokDrawerHeader"] button:hover{background-color:${grokHover} !important;}${grok} svg{color:${icons} !important;}`;
+    // The floating Grok and Chat roots are now 400px-wide see-through boxes around their small
+    // buttons, so painting them left dark blocks over the timeline. Only the Grok page and the
+    // embedded apps take the page background; an open drawer's own panel is themed by color.
+    const grokFill=`html[data-xtrim-theme] :is([data-xtrim-grok-page],${appHosts})`;
+    css+=`${grokFill}{background:${palette.background} !important;}${grok}{color:${palette.text} !important;border-color:${palette.border} !important;}${grok} .text-primary{color:${palette.text} !important;}${grok} .text-secondary,${grok} .text-muted-foreground{color:${palette.muted} !important;}${grok} [contenteditable="true"]{color:${palette.text} !important;caret-color:${palette.accent} !important;}${grok} [data-testid="GrokDrawerHeader"]{background:${customColor('tabBackground',palette.background)} !important;}${grok} [data-testid="GrokDrawerHeader"] div{background-color:transparent !important;}${grok} [data-testid="GrokDrawerHeader"] button:hover{background-color:${grokHover} !important;}${grok} svg{color:${icons} !important;}`;
     // Floating controls use translucent/glass fills which the opaque neutral-color mapper skips.
     css+=`${floatingSelector.join(',')}{background:${palette.surface} !important;border-color:${palette.border} !important;color:${icons} !important;box-shadow:0 2px 12px rgba(0,0,0,.18) !important;backdrop-filter:none !important;}${floatingSelector.map(selector=>selector+' svg').join(',')}{color:${icons} !important;fill:currentColor !important;}${floatingSelector.map(selector=>selector+' svg path:not([fill="none"])').join(',')}{color:${icons} !important;fill:currentColor !important;}`;
     const postSelector=['SideNav_NewTweet_Button','tweetButton','tweetButtonInline'].map(id=>`html[data-xtrim-theme] [data-testid="${id}"]`);
     css+=`${postSelector.join(',')}{background-color:${buttonBackground} !important;background-image:none !important;}${postSelector.flatMap(selector=>[selector,selector+' *']).join(',')}{color:${buttonText} !important;}`;
-    css+=`html[data-xtrim-theme] [data-xtrim-post-header]{background:${customColor('tabBackground',palette.background)} !important;backdrop-filter:none !important;}html[data-xtrim-theme] [data-xtrim-post-header] [data-xtrim-theme-bg]{background-color:transparent !important;}`;
+    css+=`html[data-xtrim-theme] [data-xtrim-post-header]{background:${customColor('tabBackground',palette.background)} !important;backdrop-filter:none !important;}html[data-xtrim-theme] [data-xtrim-post-header] [data-xtrim-theme-bg]:not([data-xtrim-theme-bg="accent"]){background-color:transparent !important;}`;
     // Native light-mode hover fills otherwise flash white against a custom dark palette.
     const accountRow='html[data-xtrim-theme] [data-xtrim-account-section] a[role="tab"]';
     const accountHover=`color-mix(in srgb, ${palette.text} 8%, ${palette.background})`;

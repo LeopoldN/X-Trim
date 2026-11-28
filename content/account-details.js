@@ -6,7 +6,7 @@
     const parts = xtrimPagePath().split('/').filter(Boolean);
     if (!/^[a-z0-9_]{1,15}$/i.test(parts[0] || '') || ['home','explore','notifications','messages','i','settings','search','compose'].includes(parts[0].toLowerCase())) return null;
     // Every timeline tab under a profile (/name/reposts, /name/media, ...) is still the profile page.
-    const tabs = ['with_replies','media','likes','highlights','articles','all','reposts','superfollows','affiliates'];
+    const tabs = ['with_replies','media','likes','highlights','articles','all','reposts','superfollows','subs','affiliates'];
     const tabLinked = () => [...document.querySelectorAll('[data-testid="primaryColumn"] nav[aria-label="Profile timelines"] a[href]')]
       .some(link => new URL(link.href).pathname.replace(/\/$/, '').toLowerCase() === '/' + parts.join('/').toLowerCase());
     if (parts.length > 2 || (parts.length === 2 && !tabs.includes(parts[1].toLowerCase()) && !tabLinked())) return null;

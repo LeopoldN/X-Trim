@@ -34,8 +34,10 @@
     queued=false;
     for(const button of document.querySelectorAll('.xtrim-post-block'))if(!enabled||!show||!button.closest('article[data-testid="tweet"]'))button.remove();
     if(!enabled||!show)return;
+    // Your own posts have no Block item in X's menu.
+    const own=document.querySelector('a[data-testid="AppTabBar_Profile_Link"]')?.getAttribute('href')?.slice(1).toLowerCase();
     for(const article of document.querySelectorAll('article[data-testid="tweet"]')){
-      const handle=author(article);if(!handle)continue;
+      const handle=author(article);if(!handle||handle.toLowerCase()===own){article.querySelector('.xtrim-post-block')?.remove();continue;}
       const grok=[...article.querySelectorAll('button[aria-label*="Grok"], [role="button"][aria-label*="Grok"]')].find(node=>node.closest('article')===article);
       if(!grok)continue;
       let button=article.querySelector('.xtrim-post-block');
