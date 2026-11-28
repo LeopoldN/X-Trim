@@ -1,4 +1,14 @@
-# Submission checks — X Trim 0.7.5
+# Submission checks — X Trim 0.7.6
+
+## Rerun for 0.7.6
+
+Checked November 28, 2026. 0.7.6 = 0.7.5 plus two additions to the optional "Seamless multi-photo posts" setting (off by default), both in `content/usability.js` and `content/usability.css`. Checked on a live multi-photo post in Chrome (read-only). These are local pre-update checks, not Mozilla approval.
+
+- Drag to scroll: with the setting on, dragging a post's photo row with the mouse scrolls it. X's scroll snapping pauses during the drag and settles the row when the mouse is released. The click that ends a drag is swallowed so X's photo viewer does not open; a plain click still opens it. Touch and trackpad scrolling are unchanged.
+- Switch: an opened post with several photos gets a "Seamless on/off" button after its time and views. It flips the same stored `seamlessPhotos` preference.
+- New `tests/seamless-drag.cjs`. All Node tests pass. `python3 scripts/package.py` rebuilt all four archives. Mozilla web-ext **10.8.0** lint of the extracted rebuilt XPI: **0 errors, 0 notices, 1 warning**, the same gif.js `platform.name` false positive as before.
+- No new permissions, requests, hosts or data destinations.
+
 
 ## Rerun for 0.7.5
 

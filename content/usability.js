@@ -256,7 +256,7 @@
       pending.clear();
     }
     for(const [id,article] of byId)if(!article.isConnected||article.dataset.xtrimUId!==id)byId.delete(id);
-    syncHomeTabs();syncNewPosts();syncMediaTab();
+    syncHomeTabs();syncNewPosts();syncMediaTab();syncSeamlessToggle();
   }
   const schedule=()=>{if(!queued){queued=true;setTimeout(flush,50);}};
 
@@ -323,6 +323,70 @@
       if(item&&xtrimPagePath()===mediaSwitched)item.click();
       else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     } finally {mediaBusy=false;}
+  }
+
+  // ---- Seamless photo rows: drag to scroll, and a toggle on the opened post ------------
+  // A post's photos are a sideways scroll-snap row. With Seamless multi-photo posts on, a
+  // mouse can drag the row like one long picture. Snapping pauses while dragging and X's
+  // own snapping settles the row when the button is released. A drag never opens a photo.
+  const photoRow=target=>{
+    const list=target instanceof Element?target.closest('article [data-testid="ScrollSnap-List"]'):null;
+    return list&&list.querySelector(':scope > [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])')?list:null;
+  };
+  let drag=null;
+  document.addEventListener('pointerdown',event=>{
+    if(!on('seamlessPhotos')||event.button!==0||event.pointerType!=='mouse')return;
+    const list=photoRow(event.target);
+    if(!list||list.scrollWidth<=list.clientWidth+1||event.target.closest('button,video,[data-xtrim-download]'))return;
+    drag={list,x:event.clientX,left:list.scrollLeft,moved:false};
+  },true);
+  document.addEventListener('pointermove',event=>{
+    if(!drag)return;
+    const dx=event.clientX-drag.x;
+    if(!drag.moved&&Math.abs(dx)<6)return;
+    if(!drag.moved){drag.moved=true;drag.list.setAttribute('data-xtrim-dragging','');}
+    event.preventDefault();
+    drag.list.scrollLeft=drag.left-dx;
+  },true);
+  const endDrag=()=>{
+    if(!drag)return;
+    const {list,moved}=drag;drag=null;
+    if(!moved)return;
+    // Swallow the click that follows the drag, so X does not open the photo viewer.
+    const swallow=event=>{event.preventDefault();event.stopPropagation();};
+    window.addEventListener('click',swallow,{capture:true,once:true});
+    setTimeout(()=>window.removeEventListener('click',swallow,true),0);
+    list.removeAttribute('data-xtrim-dragging');
+  };
+  document.addEventListener('pointerup',endDrag,true);
+  document.addEventListener('pointercancel',endDrag,true);
+  // Photos are links holding draggable images; the browser's own image drag would take over.
+  document.addEventListener('dragstart',event=>{if(on('seamlessPhotos')&&photoRow(event.target))event.preventDefault();},true);
+
+  // On an opened post with several photos, a "Seamless" switch follows the time and views.
+  function syncSeamlessToggle() {
+    const existing=document.querySelector('.xtrim-seamless-toggle');
+    const match=route();
+    const article=match&&settings.enabled!==false?byId.get(match[2]):null;
+    const row=article?.isConnected&&[...article.querySelectorAll('[data-testid="ScrollSnap-List"]')].find(list=>list.closest('article')===article&&photoRow(list.firstElementChild)&&list.children.length>1);
+    const time=row&&[...article.querySelectorAll('a[href*="/status/"] time')].find(node=>node.closest('article')===article&&node.closest('a').pathname.match(/\/status\/(\d+)\/?$/)?.[1]===match[2]);
+    const meta=time?.closest('a')?.parentElement?.parentElement;
+    if(!meta){existing?.remove();return;}
+    let wrap=existing;
+    if(!wrap||wrap.parentElement!==meta) {
+      wrap?.remove();
+      wrap=document.createElement('span');wrap.className='xtrim-seamless-toggle';
+      const dot=document.createElement('span');dot.className='xtrim-seamless-dot';dot.setAttribute('aria-hidden','true');dot.textContent='·';
+      const button=document.createElement('button');button.type='button';
+      button.title='Join this post’s photos into one picture. Drag the photos to scroll. Changes the Posts › Seamless multi-photo posts setting.';
+      button.onclick=event=>{event.preventDefault();event.stopPropagation();browser.storage.local.set({seamlessPhotos:!settings.seamlessPhotos});};
+      wrap.append(dot,button);meta.append(wrap);
+    }
+    // The row itself has no font; its time link carries X's (and the theme's) text style.
+    const look=getComputedStyle(time.closest('a'));
+    for(const name of ['fontFamily','fontSize','lineHeight','color'])if(wrap.style[name]!==look[name])wrap.style[name]=look[name];
+    const button=wrap.querySelector('button'),pressed=String(!!settings.seamlessPhotos);
+    if(button.getAttribute('aria-pressed')!==pressed){button.setAttribute('aria-pressed',pressed);button.textContent=settings.seamlessPhotos?'Seamless on':'Seamless off';}
   }
 
   // ---- Route-level flags -----------------------------------------------------------

@@ -1,4 +1,4 @@
-# X Trim 0.7.5 — reviewer notes
+# X Trim 0.7.6 — reviewer notes
 
 ## Code and packaging
 
