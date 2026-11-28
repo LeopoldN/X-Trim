@@ -1,13 +1,17 @@
 /* Runs at document_start. Preferences set root flags before X inserts its UI. */
 html[data-xtrim-hide-right] [data-testid="sidebarColumn"]{display:none!important}
 html[data-xtrim-hide-premium] [data-testid="sidebarColumn"] aside[aria-label="Subscribe to Premium"],
+html[data-xtrim-hide-premium] [data-testid="sidebarColumn"] aside[aria-label$="with X Premium"],
+html[data-xtrim-hide-premium] [data-testid="sidebarColumn"] aside:has(a[href^="/i/premium_sign_up"]),
 html[data-xtrim-hide-premium] [data-testid="sidebarColumn"] .r-rs99b7:has(aside[aria-label="Subscribe to Premium"]),
 html[data-xtrim-hide-premium] [data-testid="premiumSignUp"],
 html[data-xtrim-hide-premium] [data-testid="premiumSignup"]{display:none!important}
 html[data-xtrim-hide-follow] [data-testid="sidebarColumn"] aside[aria-label="Who to follow"],
 html[data-xtrim-hide-follow] [data-testid="sidebarColumn"] .r-rs99b7:has(aside[aria-label="Who to follow"]){display:none!important}
 html[data-xtrim-hide-trends] [data-testid="sidebarColumn"] section:has([aria-label="Timeline: Trending now"]),
-html[data-xtrim-hide-trends] [data-testid="sidebarColumn"] .r-rs99b7:has([aria-label="Timeline: Trending now"]){display:none!important}
+html[data-xtrim-hide-trends] [data-testid="sidebarColumn"] .r-rs99b7:has([aria-label="Timeline: Trending now"]),
+html[data-xtrim-hide-trends] [data-testid="sidebarColumn"] div:has(> section [aria-label="Timeline: Trending now"]){display:none!important}
+html[data-xtrim-hide-news] [data-testid="sidebarColumn"] div:has(> [data-testid="news_sidebar"]){display:none!important}
 html[data-xtrim-hide-grok] [data-testid="GrokDrawer"],
 html[data-xtrim-hide-chat] [data-testid="chat-drawer-root"],
 html[data-xtrim-hide-chat] [data-testid="DMDrawer"]{display:none!important}

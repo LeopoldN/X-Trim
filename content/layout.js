@@ -1,5 +1,5 @@
 (() => {
-  const defaults = { themeMode:'default', themeCustom:{accent:'#1D9BF0'}, enabled: true, premium: true, hideRightColumn: false, follow: true, trends: false, floatingGrok: false, floatingMessages: false, twitterLogo: false, settingsShortcut: false, moreOptions: [], added: [], postAbout: false, profileAbout: false, profileCustomWidth: false, profileWidth: 800, profileFont: "default", profilePostCount: false, profileSquareAvatar: false, profileAvatarBorder: false, profileAvatarBorderColor: "#1DA1F2", chatCustomWidth: false, chatWidth: 1000, callsCustomWidth: false, callsWidth: 900, customWidths: false, navWidth: 272, feedWidth: 600, rightWidth: 350, hidden: [] };
+  const defaults = { themeMode:'default', themeCustom:{accent:'#1D9BF0'}, enabled: true, premium: true, hideRightColumn: false, follow: true, trends: false, news: false, floatingGrok: false, floatingMessages: false, twitterLogo: false, settingsShortcut: false, moreOptions: [], added: [], postAbout: false, profileAbout: false, profileCustomWidth: false, profileWidth: 800, profileFont: "default", profilePostCount: false, profileSquareAvatar: false, profileAvatarBorder: false, profileAvatarBorderColor: "#1DA1F2", chatCustomWidth: false, chatWidth: 1000, callsCustomWidth: false, callsWidth: 900, customWidths: false, navWidth: 272, feedWidth: 600, rightWidth: 350, hidden: [] };
   let settings = defaults, timer;
   const style = document.createElement('style');
   style.textContent = "[data-xtrim-hidden] { display: none !important; }\nhtml[data-xtrim-twitter] header[role=\"banner\"] h1 a[href=\"/home\"] { position: relative; }\nhtml[data-xtrim-twitter] header[role=\"banner\"] h1 a[href=\"/home\"] svg { visibility: hidden !important; }\nhtml[data-xtrim-twitter] header[role=\"banner\"] h1 a[href=\"/home\"]::before { content: ''; position: absolute; width: 30px; height: 30px; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #1da1f2; mask: url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M23.954%204.57a10%2010%200%200%201-2.825.775%204.958%204.958%200%200%200%202.163-2.723%209.99%209.99%200%200%201-3.127%201.195%204.916%204.916%200%200%200-8.384%204.482A13.944%2013.944%200%200%201%201.64%203.162a4.916%204.916%200%200%200%201.523%206.574%204.904%204.904%200%200%201-2.229-.616v.061a4.917%204.917%200%200%200%203.946%204.818%204.936%204.936%200%200%201-2.224.084%204.923%204.923%200%200%200%204.6%203.419A9.868%209.868%200%200%201%200%2019.54a13.94%2013.94%200%200%200%207.548%202.212c9.057%200%2014.01-7.503%2014.01-14.01%200-.213-.005-.425-.014-.637a10.012%2010.012%200%200%200%202.46-2.548z%22%2F%3E%3C%2Fsvg%3E\") center / contain no-repeat; pointer-events: none; }";
@@ -167,7 +167,7 @@
   const isChatRoute = () => /^\/(?:i\/chat|messages)(?:\/|$)/.test(xtrimPagePath());
   const isCallsRoute = () => /^\/i\/calls(?:\/|$)/.test(xtrimPagePath());
   // Every timeline tab under a profile (/name/reposts, /name/media, ...) is still the profile page.
-  const profileTabs = ['with_replies','media','likes','highlights','articles','all','reposts','superfollows','affiliates'];
+  const profileTabs = ['with_replies','media','likes','highlights','articles','all','reposts','superfollows','subs','affiliates'];
   function isProfileRoute() {
     const parts = xtrimPagePath().split('/').filter(Boolean);
     const reserved = new Set(['home','explore','notifications','messages','i','settings','search','compose','login','logout']);
@@ -281,6 +281,8 @@
       const nativeNavWidth = window.matchMedia('(min-width: 1265px)').matches ? 275 : 88;
       const sizeNav = settings.customWidths || !app;
       const nav = settings.customWidths ? bounds(settings.navWidth, 272, 72, 360) : (app ? document.querySelector('header[role="banner"]')?.offsetWidth || 88 : nativeNavWidth);
+      // Without their own width the Chat and Calls pages keep filling the window, as X draws them.
+      const sizeFeed = !app || appWidth > 0;
       const feed = appWidth || (profile && settings.profileCustomWidth ? bounds(settings.profileWidth, 800, 360, 1200) : (settings.customWidths ? bounds(settings.feedWidth, 600, 360, 1200) : 600));
       const hideRight = settings.hideRightColumn || app;
       const right = hideRight ? 0 : bounds(settings.rightWidth, 350, 240, 600);
@@ -303,6 +305,7 @@
         header[role="banner"] > div, header[role="banner"] > div > div, header[role="banner"] > div > div > div { width: ${nav}px !important; max-width: ${nav}px !important; }
         header[role="banner"] nav { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
         header[role="banner"] nav > :is(a,button) { max-width:100% !important; box-sizing:border-box !important; }` : ''}
+${sizeFeed ? `
         [data-testid="primaryColumn"] :is([data-testid="xchatEmbedRoute"],[data-testid="xcallsRemoteHost"]) { min-width: 0 !important; }
         main[role="main"] { width: ${feed + right + gap}px !important; max-width: none !important; flex: 0 0 auto !important; min-width: 0 !important; }
         [data-xtrim-layout-wrapper] { width: 100% !important; max-width: none !important; min-width: 0 !important; }
@@ -310,14 +313,14 @@
         [data-testid="primaryColumn"] { width: ${feed}px !important; max-width: ${feed}px !important; min-width: 0 !important; flex: 0 0 ${feed}px !important; margin-left: 0 !important; margin-right: 0 !important; }
         [data-testid="sidebarColumn"] { width: ${right}px !important; max-width: ${right}px !important; min-width: 0 !important; margin-left: 0 !important; flex: 0 0 ${right}px !important; }
         [data-testid="sidebarColumn"] > div > div { max-width: 100% !important; }
-        html[data-xtrim-profile] [data-testid="primaryColumn"] .r-1ye8kvj.r-13qz1uu { width:100% !important; max-width:100% !important; margin-left:0 !important; margin-right:0 !important; }
-      }
+        html[data-xtrim-profile] [data-testid="primaryColumn"] .r-1ye8kvj.r-13qz1uu { width:100% !important; max-width:100% !important; margin-left:0 !important; margin-right:0 !important; }` : ''}
+      }${sizeFeed ? `
       @media (min-width: 700px) and (max-width: ${nav + feed + right + 55}px) {
         [data-testid="sidebarColumn"] { display: none !important; }
         main[role="main"] { width: min(${feed}px, calc(100vw - ${nav + 24}px)) !important; }
         [data-xtrim-columns] { gap: 0 !important; }
         [data-testid="primaryColumn"] { width: 100% !important; max-width: 100% !important; flex-basis: 100% !important; }
-      }`;
+      }` : ''}`;
     }
     if (widthStyle.textContent !== css) widthStyle.textContent = css;
   }
@@ -329,6 +332,7 @@
       'hide-premium': settings.premium,
       'hide-follow': settings.follow,
       'hide-trends': settings.trends,
+      'hide-news': settings.news,
       'hide-grok': settings.floatingGrok,
       'hide-chat': settings.floatingMessages,
       'square-avatar': profileRoute && settings.profileSquareAvatar,
@@ -382,7 +386,8 @@
     if (settings.premium) {
       document.querySelectorAll('[data-testid="premiumSignUp"], [data-testid="premiumSignup"]').forEach(hide);
       document.querySelectorAll('[data-testid="sidebarColumn"] aside, [data-testid="sidebarColumn"] section').forEach(el => {
-        if (/subscribe to premium|upgrade to premium|try premium/i.test(el.getAttribute('aria-label') || el.textContent)) hideSidebarCard(el);
+        // X's sidebar offers change ("Subscribe to Premium", "Get Grok Bot with X Premium"); each names Premium in its label.
+        if (/subscribe to premium|upgrade to premium|try premium|with x premium/i.test(el.getAttribute('aria-label') || el.textContent)) hideSidebarCard(el);
       });
       document.querySelectorAll('[data-testid="sidebarColumn"] a[href*="/i/premium"], [data-testid="sidebarColumn"] a[href*="/i/verified-choose"]').forEach(el => {
         const card = el.closest('aside, section');
@@ -419,6 +424,8 @@
         }
       });
     }
+    // Today's News: X's news box (data-testid news_sidebar) sits in its own bordered card.
+    if (settings.news) document.querySelectorAll('[data-testid="sidebarColumn"] [data-testid="news_sidebar"]').forEach(news => hideSidebarCard(news.parentElement || news));
     collapseSidebarWrappers();
   }
   window.addEventListener('resize', () => schedule());

@@ -1,4 +1,19 @@
-# Submission checks — X Trim 0.7.4
+# Submission checks — X Trim 0.7.5
+
+## Rerun for 0.7.5
+
+Checked November 28, 2026. 0.7.5 = 0.7.4 plus 0.7.3's Community Notes header fix (the 0.7.4 branch did not include it) and fixes for markup X changed in late November 2026. Every content script was run on live x.com in Chrome (read-only, signed in; nothing posted, liked, followed or changed) and each fix was confirmed there. These are local pre-update checks, not Mozilla approval.
+
+- `content/layout.js`, `content/layout-early.css`: the right column's Premium offer is now "Get Grok Bot with X Premium" and is hidden with the other Premium promotions. New Right column › Today’s News switch (off by default) hides X's new news card (`news_sidebar`). With general custom widths on, the full Chat and Calls pages keep X's own width unless their own width is set; the feed width had squeezed Chat into a single pane. `subs` joins the profile tab list.
+- `content/usability.js`, `content/usability.css`: X Money buttons are now `ownProfileMoneyCoreWidget` (your profile) and `paymentsFromProfile` ("Send or Request" on others); both follow Sidebar › Money. The opened post's views are a link beside its time, now hidden with Hide counts. The "Ad" label search follows the deeper Grok/More wrappers. Writer mode hides the whole tab header and no longer hides the composer's toolbar (it shares the tab list markup). A post quoted inside the opened post gets the date-and-time format too.
+- `content/theme.js`: X's see-through blue boxes (unread notifications, the profile's "Private to you" analytics card) follow the accent. A post's photo row is no longer treated as a feed tab bar. `subs` profile tabs get the themed header.
+- `content/theme-extras.js`: Post spacing finds the top spacer, which is now nested empty divs.
+- `content/post-block.js`: no Block button on your own posts, where X's menu has no Block.
+- `content/account-details.js`: `subs` joins the profile tab list.
+- `popup/`: Today’s News row and page-map block; the Clean preset hides it.
+- `tests/x-markup-2026-11.cjs` (new) covers the changes with fixtures from the live markup; `tests/chat-calls-width.cjs` covers Chat with general custom widths. All 17 Node tests pass.
+- `python3 scripts/package.py` rebuilt all four archives. Mozilla web-ext **10.8.0** lint of the extracted rebuilt XPI: **0 errors, 0 notices, 1 warning**, the same gif.js `platform.name` false positive as before. Output is in `review/lint.json`.
+- No new permissions, requests, hosts or data destinations.
 
 ## Rerun for 0.7.4
 

@@ -27,10 +27,13 @@
     }
     const gap={compact:4,roomy:20}[settings.density];
     if(gap!==undefined) {
-      // A post's 12px top gap is an empty spacer div; its 12px bottom gap is padding on
-      // the content column (the one holding the author name), beside the avatar column.
+      // A post's 12px top gap is a spacer: an empty div, or (since late 2026) a few nested
+      // empty divs. Its 12px bottom gap is padding on the content column (the one holding
+      // the author name), beside the avatar column. A spacer with any text or other element
+      // (such as "You reposted") is left alone.
       const post='article[data-testid="tweet"]>div>div';
-      css+=`${post}>div:first-child:empty{height:${gap}px !important;}${post}>div>div:has([data-testid="User-Name"]){padding-bottom:${gap}px !important;}`;
+      const spacer=`${post}>div:first-child:not(:has(:not(div))):not(:has([data-testid]))`;
+      css+=`${spacer},${spacer} div{height:${gap}px !important;min-height:0 !important;}${post}>div>div:has([data-testid="User-Name"]){padding-bottom:${gap}px !important;}`;
     }
     // The divider is a bottom border on the timeline cell's first wrapper; the root
     // attribute outranks the custom theme's border color.

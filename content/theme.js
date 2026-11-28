@@ -34,6 +34,9 @@
   const creatorMuted=new Set(['75,85,99','156,163,175','115,115,115','163,163,163']);
   const inCreatorStudio=element=>/^\/i\/jf\/creators\/studio\/?$/.test(xtrimPagePath())&&!!element.closest('.jf-element');
   function rgb(value) {const m=value.match(/^rgba?\((\d+)[, ]+\s*(\d+)[, ]+\s*(\d+)(?:\s*[,/]\s*([\d.]+))?\)$/);return m&&(!m[4]||Number(m[4])===1)?m.slice(1,4).map(Number).join(','):null;}
+  // X tints some boxes with a see-through wash of its blue (unread notifications, the
+  // profile's "Private to you" analytics card). Those follow the accent at the same strength.
+  function blueWash(value) {const m=value.match(/^rgba\(29, (?:155, 240|161, 242), ([\d.]+)\)$/);const alpha=m?Number(m[1]):0;return alpha>0&&alpha<1?alpha:0;}
   function tag(element) {
     if(element instanceof SVGElement) {
       if(element.closest('[data-testid="icon-verified"],a[aria-label="X"],a[aria-label="Twitter"],.xtrim-download,[data-xtrim-about],[data-testid="tweetPhoto"],[data-testid="videoPlayer"]'))return;
@@ -74,6 +77,7 @@
       if(base.has(bg))element.setAttribute('data-xtrim-theme-bg','background');
       else if(surfaces.has(bg))element.setAttribute('data-xtrim-theme-bg','surface');
       else if(bg==='29,155,240'||bg==='29,161,242')element.setAttribute('data-xtrim-theme-bg','accent');
+      else if(blueWash(css.backgroundColor))element.setAttribute('data-xtrim-theme-bg','accent-wash');
     }
     if(!element.hasAttribute('data-xtrim-theme-text')) {
       if(primary.has(color))element.setAttribute('data-xtrim-theme-text','text');
@@ -140,7 +144,7 @@
         if(getComputedStyle(node).position==='sticky')break;
       }
     }
-    const profileHeader=/^\/[a-z0-9_]{1,15}(?:\/(?:with_replies|media|likes|highlights|articles|all|reposts|superfollows|affiliates))?\/?$/i.test(pagePath)&&!!document.querySelector?.('[data-testid="primaryColumn"] [data-testid="UserName"]');
+    const profileHeader=/^\/[a-z0-9_]{1,15}(?:\/(?:with_replies|media|likes|highlights|articles|all|reposts|superfollows|subs|affiliates))?\/?$/i.test(pagePath)&&!!document.querySelector?.('[data-testid="primaryColumn"] [data-testid="UserName"]');
     const aboutHeader=/^\/[a-z0-9_]{1,15}\/about\/?$/i.test(pagePath);
     const notificationsHeader=/^\/notifications(?:\/mentions)?\/?$/.test(pagePath);
     const historyHeader=/^\/i\/history(?:\/likes)?\/?$/.test(pagePath);
@@ -179,7 +183,8 @@
     if(/^\/home\/?$/.test(pagePath)||/^\/i\/lists\/\d+\/?$/.test(pagePath)||headingHeader) {
       const tabsSelector=communitiesHeader?'[data-testid="primaryColumn"] nav[aria-label="My Communities"] [role="tablist"]':historyHeader?'[data-testid="primaryColumn"] nav[aria-label="History timelines"] [role="tablist"]':'[data-testid="primaryColumn"] [role="tablist"]';
       document.querySelectorAll(tabsSelector).forEach(list=>{
-        if(list.closest('[data-testid="toolBar"]'))return;
+        // The composer's toolbar and a post's photo row use the same scrolling tab list.
+        if(list.closest('[data-testid="toolBar"],article'))return;
         list.setAttribute('data-xtrim-feed-tabs','');
         const nav=list.closest('nav');
         if(nav)(nav.parentElement||nav).setAttribute('data-xtrim-feed-tab-chrome','');
@@ -212,6 +217,7 @@
     for(const [key,value]of Object.entries(palette)) {
       css+=`html[data-xtrim-theme] [data-xtrim-theme-bg="${key}"]{background-color:${value} !important;}html[data-xtrim-theme] [data-xtrim-theme-text="${key}"]{color:${value} !important;}`;
     }
+    css+=`html[data-xtrim-theme] [data-xtrim-theme-bg="accent-wash"]{background-color:color-mix(in srgb, ${palette.accent} 14%, transparent) !important;}`;
     css+=`html[data-xtrim-theme] [data-xtrim-theme-border]{border-color:${palette.border} !important;}`;
     css+=`html[data-xtrim-theme] [data-xtrim-post-contrast="dark"],html[data-xtrim-theme] [data-xtrim-post-contrast="dark"] *{color:#000000 !important;}html[data-xtrim-theme] [data-xtrim-post-contrast="light"],html[data-xtrim-theme] [data-xtrim-post-contrast="light"] *{color:#FFFFFF !important;}`;
     const customColor=(key,fallback)=>/^#[a-f0-9]{6}$/i.test(preferences.themeCustom?.[key])?preferences.themeCustom[key]:fallback;

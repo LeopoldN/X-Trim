@@ -86,8 +86,13 @@
   const hasMedia=article=>!!article.querySelector('[data-testid="tweetPhoto"], [data-testid="videoPlayer"], [data-testid="videoComponent"], [data-testid="tweetGif"], [data-testid="previewInterstitial"]');
   const postText=article=>[...article.querySelectorAll('[data-testid="tweetText"]')].map(el=>el.textContent).join('\n').slice(0,5000);
   function adLabel(article) {
-    // X's ad marker sits in the post header, beside the caret menu, as a lone "Ad" word.
-    const header=article.querySelector('[data-testid="caret"]')?.parentElement?.parentElement;
+    // X's ad marker sits in the post header, beside the Grok and caret buttons, as a lone
+    // "Ad" word. X wraps those buttons more deeply over time, so look in the widest block
+    // around the caret that still stops short of the author name.
+    const caret=article.querySelector('[data-testid="caret"]');
+    if(!caret)return false;
+    let header=caret.parentElement;
+    while(header?.parentElement&&header.parentElement!==article&&!header.parentElement.querySelector('[data-testid="User-Name"]'))header=header.parentElement;
     return !!header&&[...header.querySelectorAll('span')].some(span=>!span.children.length&&/^(Ad|Promoted)$/.test(span.textContent.trim()));
   }
   function sponsoredLabel(article) {
@@ -195,8 +200,10 @@
       if(!node)continue;
       const date=new Date(time.getAttribute('datetime'));
       if(!active||Number.isNaN(date.getTime())){restoreText(node);continue;}
-      // The opened post already shows a full date and time; only switch its clock.
-      if(time.closest('article')===article&&opened(identity(article).id)) {
+      // The opened post already shows a full date and time; only switch its clock. A post
+      // quoted inside it keeps the short time and changes like any other post.
+      const own=time.closest('a[href*="/status/"]');
+      if(time.closest('article')===article&&opened(identity(article).id)&&own&&own.pathname.match(/\/status\/(\d+)/)?.[1]===identity(article).id) {
         if(!settings.clock24){restoreText(node);continue;}
         const clock=new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit',hour12:false}).format(date);
         const full=new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric'}).format(date);
@@ -206,12 +213,20 @@
     }
   }
   function focusedViews(article,active) {
-    // The opened post shows "1.2M Views" as text beside its time instead of a link.
+    // The opened post shows "1,274 Views" beside its time instead of in the action bar:
+    // a link to the post's analytics after a "·" separator. Older X drew it as plain text.
     if(!opened(identity(article).id))return;
+    const rows=new Set();
+    for(const link of article.querySelectorAll('a[href$="/analytics"]'))if(!link.closest('[role="group"]')&&link.closest('article')===article)rows.add(link);
     for(const span of article.querySelectorAll('span')) {
-      if(span.children.length||!/^Views?$/i.test(span.textContent.trim()))continue;
+      if(span.children.length||!/^Views?$/i.test(span.textContent.trim())||span.closest('a[href$="/analytics"]'))continue;
       const row=span.closest('div')?.parentElement;
-      if(row&&/^[\d.,\s]+[KMB]?\s*Views?$/i.test(row.textContent.trim())){row.toggleAttribute('data-xtrim-views',active);row.previousElementSibling?.toggleAttribute('data-xtrim-views',active&&/^\s*·\s*$/.test(row.previousElementSibling.textContent));}
+      if(row&&/^[\d.,\s]+[KMB]?\s*Views?$/i.test(row.textContent.trim()))rows.add(row);
+    }
+    for(const row of rows) {
+      row.toggleAttribute('data-xtrim-views',active);
+      const separator=row.previousElementSibling;
+      if(separator)separator.toggleAttribute('data-xtrim-views',active&&/^\s*·\s*$/.test(separator.textContent));
     }
   }
 
@@ -252,6 +267,8 @@
     const list=document.querySelector('[data-testid="primaryColumn"] [role="tablist"]');
     if(!list)return;
     const tabs=[...list.querySelectorAll('[role="tab"]')];
+    // Writer mode hides the whole sticky tab header, not just the list (X keeps its "+" button beside it).
+    if(!list.closest('[data-xtrim-home-tabs]'))for(let node=list.parentElement;node&&node!==document.body;node=node.parentElement)if(getComputedStyle(node).position==='sticky'){if(!node.hasAttribute('data-xtrim-home-tabs'))node.setAttribute('data-xtrim-home-tabs','');break;}
     const forYou=tabs.find(tab=>/^for you$/i.test(tab.textContent.trim()))||tabs[0];
     const following=tabs.find(tab=>/^following$/i.test(tab.textContent.trim()))||tabs[1];
     if(!forYou||!following||forYou===following)return;

@@ -47,7 +47,7 @@ Everything lives in one toolbar popup. Start from a preset (**Default**, **Clean
 
 ### Clean up
 
-- **Trim:** hide ads, paid partnerships, Grok, Who to follow, trends, floating buttons, Explore page sections and any sidebar item.
+- **Trim:** hide ads, paid partnerships, Grok, Who to follow, trends, Today’s News, floating buttons, Explore page sections and any sidebar item.
 - **Filters:** collapse, highlight or hide posts by keyword or `/regex/`, Premium replies, posts without media, or the author's country.
 - **Sidebar:** pick which links X's side navigation shows, including Calls, Money and anything from the More menu.
 
