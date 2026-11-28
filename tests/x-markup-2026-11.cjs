@@ -84,7 +84,10 @@ let browser;
  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-xtrim-theme'));
  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('[data-testid="analytics-preview"]')).backgroundColor),'color(srgb 0.843137 0.6 0.129412 / 0.14)');
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-xtrim-feed-tabs]')].map(l=>!!l.closest('article'))),[false],'only the Home tab bar is themed as feed tabs');
- // The floating Grok and Chat roots are wide see-through boxes; only their buttons take a fill.
+ // The floating Grok and Chat roots are wide see-through boxes; only their buttons take a fill,
+ // also with a gradient page and even if a pass tagged a root while X was mounting it.
+ await page.evaluate(()=>{document.querySelector('[data-testid="GrokDrawer"]').setAttribute('data-xtrim-theme-bg','surface');changed({themeCustom:{...prefs.themeCustom,gradient:true,gradientEnd:'#1C1B26'}});});
+ await page.waitForTimeout(150);
  assert.deepEqual(await page.evaluate(()=>['GrokDrawer','chat-drawer-root'].map(id=>getComputedStyle(document.querySelector(`[data-testid="${id}"]`)).backgroundColor)),['rgba(0, 0, 0, 0)','rgba(0, 0, 0, 0)'],'no dark blocks beside the floating buttons');
  assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('[data-testid="chat-drawer-main"]')).backgroundColor),'rgb(60, 56, 54)','the Chat button takes the surface color');
 
