@@ -20,3 +20,13 @@ html[data-xtrim-square-avatar] [data-testid="primaryColumn"] [data-testid^="User
 html[data-xtrim-settings-shortcut] header[role="banner"] nav button[data-testid="AppTabBar_More_Menu"]{display:none!important}
 
 header[role="banner"] [data-xtrim-settings-link][data-xtrim-compact] > div > div:not(:has(svg)){display:none!important}
+
+/* X's rebuilt web app (x-web): no test IDs, a plain main and right aside, and Grok/Chat in a dock.
+   Its main has no role attribute, unlike the old app's main[role="main"]. */
+html[data-xtrim-hide-right] main:not([role]) + aside{display:none!important}
+html[data-xtrim-hide-premium] main:not([role]) + aside section:has(a[href^="/i/premium_sign_up"]){display:none!important}
+html[data-xtrim-hide-follow] main:not([role]) + aside section:has([data-who-to-follow]){display:none!important}
+html[data-xtrim-hide-trends] main:not([role]) + aside section:has(a[href*="src=trend_click"]):not(section section){display:none!important}
+html[data-xtrim-hide-grok] [data-slot="xds-dock-window"]:has(> button svg[data-icon="icon-logo-grok"]),
+html[data-xtrim-hide-chat] [data-slot="xds-dock-window"]:has(> button svg[data-icon="icon-chat"]){display:none!important}
+html[data-xtrim-settings-shortcut] nav[aria-label="Primary"] button[aria-label="More menu items"]{display:none!important}

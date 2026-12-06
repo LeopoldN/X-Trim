@@ -1,4 +1,15 @@
-# Submission checks — X Trim 0.7.5
+# Submission checks — X Trim 0.8.0
+
+## Rerun for 0.8.0
+
+Checked December 6, 2026. X is rolling out a rebuilt web app ("x-web": Tailwind markup, no `#react-root`, no `header[role="banner"]`, almost no `data-testid`) and chooses the old or new app per page load, so a reopened tab could come back with X Trim's layout options missing. 0.8.0 = 0.7.5 plus support for the new app's page frame, built from a live page capture of the new app. These are local pre-update checks, not Mozilla approval.
+
+- `content/layout.js`: detects the new app (no `#react-root`, a `nav[aria-label="Primary"]` beside a plain `main`) and marks its page wrapper, grids, rail, main and right `aside` with `data-xtrim-x-*` attributes. Custom widths, Hide right column and small-window fallback size those parts. Sidebar items, the Settings shortcut, added More-menu links and the Twitter logo work in the new rail; its More, Post and account buttons keep the old apps' keys so hidden items stay hidden on both. Right-column Premium, Who to follow, What’s happening and Today’s News cards, and the docked Grok and Chat windows, hide on the new app. On the old app nothing changes.
+- `content/layout-early.css`: the same right column, dock and More rules for the new app before scripts run.
+- `content/usability.js`: Hide/auto-load new posts finds the new app's "Show N posts" button.
+- Post-level features (counts, time format, downloads, account details, Block, country filter, post theme details) still target the old app's post markup and do nothing on the new app yet.
+- `tests/x-web-app.cjs` (new) covers detection, widths, right column, sidebar items, logo, Settings shortcut, dock, new posts bar and that the old app is not mistaken for the new one. All 18 Node tests pass.
+- No new permissions, requests, hosts or data destinations.
 
 ## Rerun for 0.7.5
 

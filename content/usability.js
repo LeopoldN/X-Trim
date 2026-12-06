@@ -286,7 +286,8 @@
   const showPosts=/^show\s+[\d.,]+[km]?\s+posts?$/i;
   function newPostsBar() {
     const column=document.querySelector('[data-testid="primaryColumn"]');
-    if(!column)return null;
+    // X's rebuilt app (no test IDs) puts the button in its own row just above the timeline list.
+    if(!column){for(const button of document.querySelectorAll('main:not([role]) section div:has(+ ul) > :is(button,[role="button"])'))if(showPosts.test(button.textContent.trim()))return button;return null;}
     // A plain button in the first timeline cells, with no test ID or label.
     for(const button of column.querySelectorAll('[data-testid="cellInnerDiv"]:nth-child(-n+3) :is(button,[role="button"])'))if(showPosts.test(button.textContent.trim()))return button;
     return null;
@@ -294,7 +295,7 @@
   function syncNewPosts() {
     const mode=loaded&&settings.enabled!==false?settings.newPosts:'default';
     const bar=mode==='default'?null:newPostsBar();
-    if(bar){const cell=bar.closest('[data-testid="cellInnerDiv"]');if(cell&&!cell.hasAttribute('data-xtrim-new-posts'))cell.setAttribute('data-xtrim-new-posts','');}
+    if(bar){const cell=bar.closest('[data-testid="cellInnerDiv"]')||(bar.closest('[data-testid="primaryColumn"]')?null:bar.parentElement);if(cell&&!cell.hasAttribute('data-xtrim-new-posts'))cell.setAttribute('data-xtrim-new-posts','');}
     // Load only while reading the top of the feed, so the page never jumps mid-scroll.
     if(mode==='auto'&&bar&&window.scrollY<400&&!document.hidden)bar.click();
   }
