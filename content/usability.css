@@ -28,6 +28,18 @@ html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [
 html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])) > [role="presentation"]:first-child > div{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important}
 html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])) > [role="presentation"]:last-child > div{border-top-right-radius:8px!important;border-bottom-right-radius:8px!important}
 
+/* Dragging a seamless photo row: no snapping or text selection until the mouse is released. */
+html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])){cursor:grab}
+html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"][data-xtrim-dragging]{scroll-snap-type:none!important;cursor:grabbing;user-select:none}
+html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"][data-xtrim-dragging] *{pointer-events:none}
+/* The Seamless switch beside the opened post's time and views. It takes the row's own font and color. */
+.xtrim-seamless-toggle{white-space:nowrap}
+.xtrim-seamless-dot{padding:0 4px}
+.xtrim-seamless-toggle button{border:0;padding:0;margin:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:2px}
+.xtrim-seamless-toggle button:hover{text-decoration-color:currentColor}
+.xtrim-seamless-toggle button[aria-pressed="true"]{font-weight:700}
+.xtrim-seamless-toggle button:focus-visible{outline:2px solid var(--x-fg-brand,#1d9bf0);outline-offset:2px;border-radius:4px}
+
 /* Focus and writer modes. */
 html[data-xtrim-focus] header[role="banner"],
 html[data-xtrim-focus] [data-testid="sidebarColumn"],
