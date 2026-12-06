@@ -61,7 +61,7 @@ browser.webRequest.onBeforeSendHeaders.addListener(details => {
     if (allowed.has(key)) headers[key] = header.value;
   }
   if (headers.authorization && headers['x-csrf-token']) sessionHeaders.set(details.tabId, headers);
-}, {urls:['https://x.com/i/api/*','https://twitter.com/i/api/*']}, ['requestHeaders']);
+}, {urls:['https://x.com/i/api/*','https://twitter.com/i/api/*','https://api.x.com/*']}, ['requestHeaders']);
 browser.tabs.onRemoved.addListener(tabId => {sessionHeaders.delete(tabId);accountProfiles.delete(tabId);});
 async function lookupAbout(message, sender) {
   if (!sender.tab || !sender.url) return {ok:false, error:'invalid-page'};

@@ -29,7 +29,7 @@ const stub=prefs=>{
  await page.goto('https://x.com/explore');
  await page.evaluate(stub,{});
  await page.addStyleTag({path:path.resolve('content/explore.css')});
- await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/explore.js')});
+ await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/x-web-compat.js')});await page.addScriptTag({path:path.resolve('content/explore.js')});
  const labels=()=>page.evaluate(()=>Object.fromEntries([...document.querySelectorAll('#list > [data-testid="cellInnerDiv"]')].map(c=>[c.id,c.getAttribute('data-xtrim-explore')])));
  const visible=()=>page.evaluate(()=>[...document.querySelectorAll('#list > [data-testid="cellInnerDiv"]')].filter(c=>c.checkVisibility()).map(c=>c.id));
  const set=async values=>{await page.evaluate(values=>{Object.assign(window.prefs,values);changed(Object.fromEntries(Object.entries(values).map(([k,newValue])=>[k,{newValue}])),'local');},values);await page.waitForTimeout(80);};

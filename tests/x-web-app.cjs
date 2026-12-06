@@ -64,7 +64,7 @@ let browser;
  const load=async(html,prefs,{width=1400}={})=>{
   body=html;await page.setViewportSize({width,height:900});await page.goto('https://x.com/home');await page.evaluate(shim,prefs);
   for(const file of ['content/layout-early.css','content/usability.css'])await page.addStyleTag({path:path.resolve(file)});
-  for(const file of ['content/page-route.js','content/layout.js','content/usability.js'])await page.addScriptTag({path:path.resolve(file)});
+  for(const file of ['content/page-route.js','content/x-web-compat.js','content/layout.js','content/usability.js'])await page.addScriptTag({path:path.resolve(file)});
   await page.waitForTimeout(250);
  };
  const shown=selector=>page.evaluate(s=>[...document.querySelectorAll(s)].map(el=>el.checkVisibility()),selector);

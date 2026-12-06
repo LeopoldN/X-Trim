@@ -11,7 +11,8 @@
   let page = null, previous = null, changedAt = 0;
   globalThis.xtrimPagePath = () => {
     const path = location.pathname;
-    const dialogs = [...document.querySelectorAll('#layers [aria-modal="true"]')];
+    // X's rebuilt app opens its modals (photo viewer, composer, Settings) in Base UI portals.
+    const dialogs = [...document.querySelectorAll('#layers [aria-modal="true"], [data-base-ui-portal] [role="dialog"][data-slot="xds-modal-surface"]')];
     const fresh = dialogs.some(dialog => !seen.has(dialog));
     if (page === null) {
       if (popupRoute.test(path)) return /^\/compose\//.test(path) ? '/home' : path;
