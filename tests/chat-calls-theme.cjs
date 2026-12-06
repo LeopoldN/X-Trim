@@ -17,7 +17,7 @@ const app=`:root,:host,[data-theme="light"]{--x-bg-primary:#fff;--x-bg-secondary
   document.body.append(Object.assign(document.createElement('div'),{id:'foreign'}));document.getElementById('foreign').attachShadow({mode:'open'}).innerHTML='<p>other</p>';
   window.browser={storage:{local:{get:async d=>({...d,themeMode:'custom',themeCustom:{background:'#282828',surface:'#3C3836',text:'#EBDBB2',muted:'#A89984',border:'#504945',accent:'#D79921'}})},onChanged:{addListener:f=>window.changed=f}}};
  },app);
- await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/theme.js')});
+ await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/x-web-compat.js')});await page.addScriptTag({path:path.resolve('content/theme.js')});
  const colors=host=>page.evaluate(host=>{const root=host.shadowRoot,css=el=>getComputedStyle(el);return{bg:css(root.querySelector('[data-theme]')).backgroundColor,text:css(root.querySelector('span')).color,button:css(root.querySelector('button')).backgroundColor};},host);
  const calls=await page.$('[data-testid="xcallsRemoteHost"]'),portal=await page.evaluateHandle(()=>document.body.children[1]);
  await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-testid="xcallsRemoteHost"]').shadowRoot.querySelector('[data-theme]')).backgroundColor==='rgb(40, 40, 40)',undefined,{timeout:5000});

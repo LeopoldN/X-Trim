@@ -20,7 +20,7 @@ const shell=`<div id="react-root" style="display:flex;flex-direction:row;width:1
   window.set=values=>{Object.assign(store,values);changed(Object.fromEntries(Object.entries(values).map(([k,v])=>[k,{newValue:v}])),'local');};
   mount('xchatEmbedRoute');
  });
- await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/layout.js')});
+ await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/x-web-compat.js')});await page.addScriptTag({path:path.resolve('content/layout.js')});
  const measure=()=>page.evaluate(()=>{const host=document.querySelector('#slot > div'),w=el=>Math.round(el.getBoundingClientRect().width);
   return{column:w(document.querySelector('[data-testid="primaryColumn"]')),header:w(document.querySelector('header[role="banner"]')),inner:w(host.shadowRoot.firstElementChild.querySelector('main')||host.shadowRoot.firstElementChild)};});
  const after=async fn=>{await page.evaluate(fn);await page.waitForTimeout(60);return measure();};

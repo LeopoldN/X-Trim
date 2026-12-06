@@ -1,5 +1,6 @@
 article[data-xtrim-geo="hide"] > :not(.xtrim-geo-notice){display:none!important}
 article[data-xtrim-geo="remove"], [data-testid="cellInnerDiv"]:has(article[data-xtrim-geo="remove"]){display:none!important}
+html[data-xtrim-xweb] [data-testid="cellInnerDiv"]:has(article[data-xtrim-geo="remove"]){display:block!important;height:1px!important;min-height:0!important;padding:0!important;overflow:hidden!important;visibility:hidden!important}
 html body article[data-testid="tweet"][data-xtrim-geo="highlight"]{border:1px solid var(--x-fg-brand,#1d9bf0)!important}
 .xtrim-geo-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;font:13px/1.4 TwitterChirp,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--x-fg-secondary,inherit);width:100%;box-sizing:border-box}
 .xtrim-geo-notice span{overflow-wrap:anywhere;min-width:0}

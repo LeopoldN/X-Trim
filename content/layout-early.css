@@ -17,6 +17,8 @@ html[data-xtrim-hide-chat] [data-testid="chat-drawer-root"],
 html[data-xtrim-hide-chat] [data-testid="DMDrawer"]{display:none!important}
 html[data-xtrim-square-avatar] [data-testid="primaryColumn"] [data-testid^="UserAvatar-Container-"]:has(a[href$="/photo"]),
 html[data-xtrim-square-avatar] [data-testid="primaryColumn"] [data-testid^="UserAvatar-Container-"]:has(a[href$="/photo"]) *{border-radius:0!important}
+html[data-xtrim-square-avatar] [data-testid="primaryColumn"] a[data-testid^="UserAvatar-Container-"][href$="/photo"],
+html[data-xtrim-square-avatar] [data-testid="primaryColumn"] a[data-testid^="UserAvatar-Container-"][href$="/photo"] *{border-radius:0!important}
 html[data-xtrim-settings-shortcut] header[role="banner"] nav button[data-testid="AppTabBar_More_Menu"]{display:none!important}
 
 header[role="banner"] [data-xtrim-settings-link][data-xtrim-compact] > div > div:not(:has(svg)){display:none!important}

@@ -51,13 +51,26 @@
       } catch {}
       return send.call(this,body);
     });
+    // X's rebuilt app asks with fetch: a POST to .../HomeLatestTimelineQuery with a JSON body.
+    const nativeFetch=page.fetch;
+    if(typeof nativeFetch==='function')page.fetch=exported(function(input,init) {
+      try {
+        const url=typeof input==='string'?input:String(input?.url||input);
+        const raw=init&&(init.wrappedJSObject||init);
+        if(recent()&&url.includes('/HomeLatestTimeline')&&raw&&typeof raw.body==='string') {
+          const data=JSON.parse(raw.body);
+          if(rewrite(data?.variables))raw.body=JSON.stringify(data);
+        }
+      } catch {}
+      return nativeFetch.apply(this,arguments);
+    });
   })();
 
   // ---- Post identity ---------------------------------------------------------------
   function identity(article) {
     const link=article.querySelector('[data-testid="User-Name"] a[href]');
     const handle=link?new URL(link.href).pathname.match(/^\/([a-z0-9_]{1,15})\/?$/i)?.[1]?.toLowerCase():null;
-    const time=[...article.querySelectorAll('a[href*="/status/"]')].find(a=>a.querySelector('time')&&a.closest('article')===article);
+    const time=[...article.querySelectorAll('a[href*="/status/"]')].find(a=>(a.querySelector('time')||a.hasAttribute('data-xtrim-time'))&&a.closest('article')===article);
     const id=time?new URL(time.href).pathname.match(/\/status\/(\d+)/)?.[1]:null;
     return {handle,id};
   }
@@ -178,8 +191,12 @@
   }
   const numberFormat=new Intl.NumberFormat();
   function exactCounts(article,active) {
-    for(const control of article.querySelectorAll('[role="group"] :is(button, a[href$="/analytics"])')) {
-      const number=(control.getAttribute('aria-label')||'').match(/^\s*(\d[\d.,\s]*)\s/)?.[1]?.replace(/\D/g,'');
+    // X's rebuilt app labels its views link only "View count"; the bar's own label
+    // ("2 likes, 106 views") holds the number.
+    const views=[...article.querySelectorAll('[role="group"][aria-label]')].find(group=>group.closest('article')===article)?.getAttribute('aria-label').match(/(\d[\d,.]*)\s+views?\b/i)?.[1];
+    for(const control of article.querySelectorAll('[role="group"] :is(button, a[href$="/analytics"]), a[href$="/analytics"]')) {
+      let number=(control.getAttribute('aria-label')||'').match(/^\s*(\d[\d.,\s]*)\s/)?.[1]?.replace(/\D/g,'');
+      if(!number&&control.matches('a[href$="/analytics"]')&&views)number=views.replace(/\D/g,'');
       const walker=document.createTreeWalker(control,NodeFilter.SHOW_TEXT);
       while(walker.nextNode()) {
         const node=walker.currentNode;
@@ -195,10 +212,11 @@
     return day+', '+clock;
   }
   function timestamps(article,active) {
-    for(const time of article.querySelectorAll('time[datetime]')) {
+    // X's rebuilt app has no <time>; x-web-compat.js marks its time links with the post's date.
+    for(const time of article.querySelectorAll('time[datetime], a[data-xtrim-datetime]')) {
       const node=[...time.childNodes].find(child=>child.nodeType===Node.TEXT_NODE);
       if(!node)continue;
-      const date=new Date(time.getAttribute('datetime'));
+      const date=new Date(time.getAttribute('datetime')||time.getAttribute('data-xtrim-datetime'));
       if(!active||Number.isNaN(date.getTime())){restoreText(node);continue;}
       // The opened post already shows a full date and time; only switch its clock. A post
       // quoted inside it keeps the short time and changes like any other post.
@@ -269,8 +287,8 @@
     const tabs=[...list.querySelectorAll('[role="tab"]')];
     // Writer mode hides the whole sticky tab header, not just the list (X keeps its "+" button beside it).
     if(!list.closest('[data-xtrim-home-tabs]'))for(let node=list.parentElement;node&&node!==document.body;node=node.parentElement)if(getComputedStyle(node).position==='sticky'){if(!node.hasAttribute('data-xtrim-home-tabs'))node.setAttribute('data-xtrim-home-tabs','');break;}
-    const forYou=tabs.find(tab=>/^for you$/i.test(tab.textContent.trim()))||tabs[0];
-    const following=tabs.find(tab=>/^following$/i.test(tab.textContent.trim()))||tabs[1];
+    const forYou=tabs.find(tab=>tab.getAttribute('data-pinned-timeline')==='for-you'||/^for you$/i.test(xtrimText(tab)))||tabs[0];
+    const following=tabs.find(tab=>tab.getAttribute('data-pinned-timeline')==='following'||/^following$/i.test(xtrimText(tab)))||tabs[1];
     if(!forYou||!following||forYou===following)return;
     let cell=forYou;
     while(cell.parentElement&&cell.parentElement!==list)cell=cell.parentElement;
@@ -278,7 +296,7 @@
     // Switch once per visit to Home, so choosing For you afterwards still works when it
     // is visible. With For you hidden, always return to Following.
     if((on('stayFollowing')||on('hideForYou'))&&forYou.getAttribute('aria-selected')==='true'&&(!switchedThisVisit||on('hideForYou'))) {
-      switchedThisVisit=true;following.click();
+      switchedThisVisit=true;xtrimPress(following);
     } else if(following.getAttribute('aria-selected')==='true')switchedThisVisit=true;
   }
 
@@ -286,8 +304,9 @@
   const showPosts=/^show\s+[\d.,]+[km]?\s+posts?$/i;
   function newPostsBar() {
     const column=document.querySelector('[data-testid="primaryColumn"]');
-    // X's rebuilt app (no test IDs) puts the button in its own row just above the timeline list.
-    if(!column){for(const button of document.querySelectorAll('main:not([role]) section div:has(+ ul) > :is(button,[role="button"])'))if(showPosts.test(button.textContent.trim()))return button;return null;}
+    // X's rebuilt app puts the button in its own row just above the timeline list.
+    if(root.hasAttribute('data-xtrim-xweb')){for(const button of document.querySelectorAll('main:not([role]) section div:has(+ ul) > :is(button,[role="button"])'))if(showPosts.test(button.textContent.trim()))return button;return null;}
+    if(!column)return null;
     // A plain button in the first timeline cells, with no test ID or label.
     for(const button of column.querySelectorAll('[data-testid="cellInnerDiv"]:nth-child(-n+3) :is(button,[role="button"])'))if(showPosts.test(button.textContent.trim()))return button;
     return null;
@@ -295,7 +314,7 @@
   function syncNewPosts() {
     const mode=loaded&&settings.enabled!==false?settings.newPosts:'default';
     const bar=mode==='default'?null:newPostsBar();
-    if(bar){const cell=bar.closest('[data-testid="cellInnerDiv"]')||(bar.closest('[data-testid="primaryColumn"]')?null:bar.parentElement);if(cell&&!cell.hasAttribute('data-xtrim-new-posts'))cell.setAttribute('data-xtrim-new-posts','');}
+    if(bar){const cell=root.hasAttribute('data-xtrim-xweb')?bar.parentElement:bar.closest('[data-testid="cellInnerDiv"]');if(cell&&!cell.hasAttribute('data-xtrim-new-posts'))cell.setAttribute('data-xtrim-new-posts','');}
     // Load only while reading the top of the feed, so the page never jumps mid-scroll.
     if(mode==='auto'&&bar&&window.scrollY<400&&!document.hidden)bar.click();
   }
@@ -311,17 +330,17 @@
     if(!match){mediaSwitched='';return;}
     // A popup over the Media tab is not a new visit.
     if(path!==location.pathname||new URLSearchParams(location.search).has('filter')||mediaSwitched===path)return;
-    const tab=document.querySelector('[data-testid="primaryColumn"] nav[aria-label="Profile timelines"] [role="tab"][aria-selected="true"][aria-haspopup="menu"]');
-    if(!tab||!/^videos$/i.test(tab.textContent.trim())||document.querySelector('[role="menu"]'))return;
+    const tab=document.querySelector('[data-testid="primaryColumn"] :is(nav[aria-label="Profile timelines"],[data-xtrim-profile-tabs]) [role="tab"][aria-selected="true"][aria-haspopup="menu"]');
+    if(!tab||!/^videos$/i.test(xtrimText(tab))||document.querySelector('[role="menu"]'))return;
     mediaSwitched=path;mediaBusy=true;
     try {
-      tab.click();
+      xtrimPress(tab);
       const item=await new Promise(resolve=>{
-        const find=()=>[...document.querySelectorAll('[role="menu"] [data-testid="Dropdown"] [role="menuitem"]')].find(el=>/^photos$/i.test(el.textContent.trim()));
+        const find=()=>[...document.querySelectorAll('[role="menu"] :is([data-testid="Dropdown"] [role="menuitem"], [role="menuitemradio"])')].find(el=>/^photos$/i.test(xtrimText(el)));
         const started=Date.now();
         (function poll(){const found=find();if(found||Date.now()-started>2000)resolve(found||null);else setTimeout(poll,50);})();
       });
-      if(item&&xtrimPagePath()===mediaSwitched)item.click();
+      if(item&&xtrimPagePath()===mediaSwitched)xtrimPress(item);
       else document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
     } finally {mediaBusy=false;}
   }
@@ -331,8 +350,8 @@
   // mouse can drag the row like one long picture. Snapping pauses while dragging and X's
   // own snapping settles the row when the button is released. A drag never opens a photo.
   const photoRow=target=>{
-    const list=target instanceof Element?target.closest('article [data-testid="ScrollSnap-List"]'):null;
-    return list&&list.querySelector(':scope > [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])')?list:null;
+    const list=target instanceof Element?target.closest('article :is([data-testid="ScrollSnap-List"],[data-xtrim-photo-row])'):null;
+    return list&&list.querySelector(':scope > * :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])')?list:null;
   };
   let drag=null;
   document.addEventListener('pointerdown',event=>{
@@ -369,8 +388,8 @@
     const existing=document.querySelector('.xtrim-seamless-toggle');
     const match=route();
     const article=match&&settings.enabled!==false?byId.get(match[2]):null;
-    const row=article?.isConnected&&[...article.querySelectorAll('[data-testid="ScrollSnap-List"]')].find(list=>list.closest('article')===article&&photoRow(list.firstElementChild)&&list.children.length>1);
-    const time=row&&[...article.querySelectorAll('a[href*="/status/"] time')].find(node=>node.closest('article')===article&&node.closest('a').pathname.match(/\/status\/(\d+)\/?$/)?.[1]===match[2]);
+    const row=article?.isConnected&&[...article.querySelectorAll('[data-testid="ScrollSnap-List"], [data-xtrim-photo-row]')].find(list=>list.closest('article')===article&&photoRow(list.firstElementChild)&&list.children.length>1);
+    const time=row&&[...article.querySelectorAll('a[href*="/status/"] time, a[data-xtrim-time]')].find(node=>node.closest('article')===article&&node.closest('a').pathname.match(/\/status\/(\d+)\/?$/)?.[1]===match[2]);
     const meta=time?.closest('a')?.parentElement?.parentElement;
     if(!meta){existing?.remove();return;}
     let wrap=existing;
@@ -405,6 +424,8 @@
       // The X Money button on your own profile follows the Sidebar › Money switch.
       'hide-money':active&&Array.isArray(settings.hidden)&&settings.hidden.includes('/i/money')};
     for(const [name,value] of Object.entries(flags))root.toggleAttribute('data-xtrim-'+name,!!value);
+    // Chrome's page hook (chrome/page-hook.js) reads this to sort Following by Recent there.
+    root.toggleAttribute('data-xtrim-following-recent',active&&!!settings.followingRecent);
     syncExitButton(flags.focus);
   }
   function syncExitButton(show) {
@@ -429,7 +450,7 @@
     if(!blockArmed||Date.now()-blockArmed>3000||!on('fastBlock'))return;
     const confirm=node.matches?.('[data-testid="confirmationSheetConfirm"]')?node:node.querySelector?.('[data-testid="confirmationSheetConfirm"]');
     if(!confirm)return;
-    blockArmed=0;confirm.click();
+    blockArmed=0;xtrimPress(confirm);
   }
 
   // ---- Daily limit -----------------------------------------------------------------

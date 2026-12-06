@@ -1,7 +1,8 @@
 // The browser can leave X Trim's X access at "only when clicked". Content scripts then
 // wait for a toolbar click on every visit, and background requests to X fail.
 // Flag the toolbar button until access is always on; the popup offers the fix.
-const xSiteAccess = {origins:['https://x.com/*','https://twitter.com/*']};
+// Firefox also needs api.x.com, where X's rebuilt web app loads posts, to read X's replies.
+const xSiteAccess = {origins:['https://x.com/*','https://twitter.com/*',...(browser.webRequest?.filterResponseData ? ['https://api.x.com/*'] : [])]};
 async function flagSiteAccess() {
   const allowed = await browser.permissions.contains(xSiteAccess).catch(() => true);
   browser.action.setBadgeText({text:allowed ? '' : '!'}).catch(() => {});

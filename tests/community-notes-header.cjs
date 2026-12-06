@@ -17,7 +17,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  for(const route of [...Object.keys(pages),'/explore']) {
   await page.goto('https://x.com'+route);
   await page.evaluate(palette=>{window.browser={storage:{local:{get:async d=>({...d,themeMode:'custom',themeCustom:palette})},onChanged:{addListener(){}}}};},palette);
-  await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/theme.js')});
+  await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/x-web-compat.js')});await page.addScriptTag({path:path.resolve('content/theme.js')});
   await page.waitForFunction(()=>document.documentElement.hasAttribute('data-xtrim-theme'));
   if(route==='/explore') {
    // Other routes keep their own handling; this shell is not one of X Trim's known headers.

@@ -51,7 +51,9 @@ if(browser.webRequest.filterResponseData)browser.webRequest.onBeforeRequest.addL
     try{const bytes=new Uint8Array(length);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.length;}readXResponse(JSON.parse(new TextDecoder().decode(bytes)),details.tabId,details.url);}catch{}
   };
   filter.onerror=()=>{chunks.length=0;};
-},{urls:['https://x.com/i/api/graphql/*','https://twitter.com/i/api/graphql/*','https://x.com/i/api/1.1/blocks/*.json*','https://twitter.com/i/api/1.1/blocks/*.json*'],types:['xmlhttprequest']},['blocking']);
+},{urls:['https://x.com/i/api/graphql/*','https://twitter.com/i/api/graphql/*','https://x.com/i/api/1.1/blocks/*.json*','https://twitter.com/i/api/1.1/blocks/*.json*',
+  // X's rebuilt web app asks api.x.com directly (this needs the optional api.x.com access).
+  'https://api.x.com/graphql/*','https://api.x.com/1.1/graphql/*','https://api.x.com/1.1/blocks/*.json*'],types:['xmlhttprequest']},['blocking']);
 browser.tabs.onRemoved.addListener(tabId=>{mediaVariants.delete(tabId);for(const [id,job] of mediaJobs)if(job.tabId===tabId&&!job.objectURL)mediaJobs.delete(id);});
 async function downloadProgress(message,sender){
   const job=mediaJobs.get(message.id);

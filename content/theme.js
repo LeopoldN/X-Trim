@@ -126,9 +126,15 @@
       active=false;document.documentElement.removeAttribute('data-xtrim-theme');if(sheet.textContent)sheet.textContent='';
       for(const [meta,content]of metaOriginals){if(content===null)meta.removeAttribute('content');else meta.setAttribute('content',content);}metaOriginals.clear();syncShadows('');pending.clear();fullScan=true;selectNativeTheme();return;
     }
-    // Remove our palette while classifying native X colors, including nodes added later.
-    document.documentElement.removeAttribute('data-xtrim-theme');
-    if(fullScan){fullScan=false;pending.clear();scan(document);}else scanPending();
+    // X's rebuilt app takes every color from its --x-* tokens, so the palette is set there
+    // (below) and nothing needs classifying. The older app is classified by computed color.
+    const xweb=typeof xtrimXweb==='function'&&xtrimXweb();
+    if(xweb){fullScan=false;pending.clear();}
+    else {
+      // Remove our palette while classifying native X colors, including nodes added later.
+      document.documentElement.removeAttribute('data-xtrim-theme');
+      if(fullScan){fullScan=false;pending.clear();scan(document);}else scanPending();
+    }
     document.querySelectorAll('[data-xtrim-grok-page]').forEach(node=>node.removeAttribute('data-xtrim-grok-page'));
     if(/^\/i\/grok(?:\/|$)/.test(pagePath)) {
       const column=document.querySelector?.('[data-testid="primaryColumn"]');
@@ -229,7 +235,7 @@
     if(preferences.themeCustom?.engagementColors===true) {
       const engagement='html[data-xtrim-theme] :is([data-testid="like"],[data-testid="unlike"],[data-testid="retweet"],[data-testid="unretweet"])';
       const selected='html[data-xtrim-theme] :is([data-testid="unlike"],[data-testid="unretweet"])';
-      css+=`${engagement},${engagement} *{color:${icons} !important;}${engagement} svg{fill:currentColor !important;}${selected},${selected} *,${engagement}:hover,${engagement}:hover *,${engagement}:focus-visible,${engagement}:focus-visible *{color:${palette.accent} !important;}${engagement}:is(:hover,:focus-visible) svg{background-color:color-mix(in srgb, ${palette.accent} 12%, transparent) !important;border-radius:50%;}`;
+      css+=`${engagement},${engagement} *{color:${icons} !important;}${engagement} svg:not([fill="none"]){fill:currentColor !important;}${selected},${selected} *,${engagement}:hover,${engagement}:hover *,${engagement}:focus-visible,${engagement}:focus-visible *{color:${palette.accent} !important;}${engagement}:is(:hover,:focus-visible) svg{background-color:color-mix(in srgb, ${palette.accent} 12%, transparent) !important;border-radius:50%;}`;
     }
     const floatingSelector=['GrokDrawerHeader','chat-drawer-main'].map(id=>`html[data-xtrim-theme] [data-testid="${id}"]`);
     const grok=`html[data-xtrim-theme] :is([data-testid="GrokDrawer"],[data-xtrim-grok-page],[data-testid="chat-drawer-root"],${appHosts})`;
@@ -279,8 +285,43 @@
       // One viewport-wide gradient; neutral page layers reveal it instead of restarting it per card.
       css+=`html[data-xtrim-theme]{background-image:linear-gradient(${angle}deg,${palette.background},${end}) !important;background-attachment:fixed !important;min-height:100%;}html[data-xtrim-theme] body,html[data-xtrim-theme] [data-xtrim-theme-bg="background"]{background-color:transparent !important;}`;
     }
+    if(xweb)css+=xwebCss(palette,{icons,buttonBackground,buttonText,tab:customColor('tabBackground',palette.background),tabText:customColor('tabText',palette.muted),tabActive:customColor('tabActive',palette.text),tabIndicator:customColor('tabIndicator',palette.accent)});
     if(sheet.textContent!==css)sheet.textContent=css;
     document.documentElement.setAttribute('data-xtrim-theme',preferences.themeMode);active=true;syncMeta(palette);syncShadows(shadowCss);
+  }
+  // X's rebuilt app: its design tokens, set to the palette on the page and on every element
+  // that redeclares them ([data-theme] wrappers), so hover and pressed states follow too.
+  function xwebCss(palette,{icons,buttonBackground,buttonText,tab,tabText,tabActive,tabIndicator}) {
+    const mix=(color,percent,base='transparent')=>`color-mix(in srgb, ${color} ${percent}%, ${base})`;
+    const tokens={
+      '--x-bg-primary':palette.background,'--x-bg-secondary':palette.surface,'--x-bg-tertiary':mix(palette.text,6,palette.surface),
+      '--x-bg-quaternary':mix(palette.text,4),'--x-bg-modal':palette.surface,'--x-bg-sheets':palette.surface,'--x-bg-inputs':mix(palette.text,8),
+      '--x-fg-primary':palette.text,'--x-fg-secondary':palette.muted,'--x-fg-tertiary':mix(palette.muted,60,palette.background),'--x-fg-inverted':palette.background,
+      '--x-fg-brand':palette.accent,'--x-blue-500':palette.accent,'--x-brand-subtle':mix(palette.accent,14,palette.background),'--x-brand-wash':mix(palette.accent,58),
+      '--x-border-normal':palette.border,'--x-border-divider':palette.border,'--x-border-elevated':palette.border,'--x-border-media':palette.border,
+      '--x-border-hover':mix(palette.text,20),'--x-border-active':palette.accent,
+      '--x-btn-primary':palette.text,'--x-btn-primary-hover':mix(palette.text,85,palette.background),'--x-btn-primary-pressed':mix(palette.text,75,palette.background),
+      '--x-btn-secondary':palette.surface,'--x-btn-secondary-hover':mix(palette.text,8,palette.surface),'--x-btn-secondary-pressed':mix(palette.text,14,palette.surface),
+      '--x-btn-tertiary':mix(palette.text,10),'--x-btn-tertiary-hover':mix(palette.text,15),'--x-btn-tertiary-pressed':mix(palette.text,20),
+      '--x-btn-brand':palette.accent,'--x-btn-brand-hover':mix(palette.accent,85,palette.text),'--x-btn-brand-pressed':mix(palette.accent,75,palette.text),
+      '--x-btn-ghost-hover':mix(palette.text,8),'--x-btn-ghost-pressed':mix(palette.text,15),'--x-btn-inverted':palette.background,
+      '--x-hover-subtle':mix(palette.text,8),'--x-hover-faint':mix(palette.text,3),'--x-ring':palette.text,'--x-skeleton-shimmer':mix(palette.text,6),
+      '--x-segmented-control-thumb':mix(palette.text,15)
+    };
+    // X's see-through text and fill steps (fg-alpha-10 is the text color at 10%).
+    for(const step of [1,2,3,4,5,6,7,8,9,10,15,20,30,40,50,60,70,80,85,90,95]) {
+      const name=String(step).padStart(2,'0');
+      tokens['--x-fg-alpha-'+name]=mix(palette.text,step);tokens['--x-bg-alpha-'+name]=mix(palette.background,step);
+    }
+    const scope='html[data-xtrim-theme][data-xtrim-xweb]';
+    let css=`${scope},${scope} :is([data-theme],.dark-theme,.light-theme){${Object.entries(tokens).map(([key,value])=>`${key}:${value} !important;`).join('')}}`;
+    // Post buttons take the Buttons colors, as on the older app.
+    css+=`${scope} :is(#sidebar-compose-post,[data-testid="tweetButtonInline"]){background-color:${buttonBackground} !important;color:${buttonText} !important;}${scope} :is(#sidebar-compose-post,[data-testid="tweetButtonInline"]) *{color:${buttonText} !important;}`;
+    css+=`${scope} nav[aria-label="Primary"] :is(a,button) svg{color:${icons} !important;}`;
+    // Timeline tab bars (Home, lists, profile tabs) and sticky page headers.
+    css+=`${scope} main header[data-page-header]{background-color:${tab} !important;backdrop-filter:none !important;}${scope} main [role="tablist"] [role="tab"]{color:${tabText} !important;}${scope} main [role="tablist"] [role="tab"][aria-selected="true"]{color:${tabActive} !important;}${scope} main [role="tablist"] [data-tab-underline]{background-color:${tabIndicator} !important;}`;
+    if(preferences.themeCustom?.gradient===true)css+=`${scope} [data-xtrim-x-page]{--x-bg-primary:transparent !important;}${scope} [data-xtrim-x-page] main header[data-page-header]{background-color:${tab} !important;}`;
+    return css;
   }
   const defaults={enabled:true,themeMode:'default',themeCustom:preset.dark};
   browser.storage.local.get(defaults).then(value=>{preferences=value;apply();});

@@ -20,7 +20,8 @@
     "https://twitter.com/*"
   ],
   "optional_host_permissions": [
-    "https://video.twimg.com/*"
+    "https://video.twimg.com/*",
+    "https://api.x.com/*"
   ],
   "action": {
     "default_popup": "popup/popup.html",
@@ -42,6 +43,7 @@
       "js": [
         "chrome/browser-compat.js",
         "content/page-route.js",
+        "content/x-web-compat.js",
         "content/layout.js",
         "content/account-details.js",
         "content/theme.js",

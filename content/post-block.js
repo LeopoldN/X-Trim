@@ -11,7 +11,7 @@
     if(document.querySelector('[role="menu"], [data-testid="confirmationSheetDialog"]')){notify('Close the open menu or dialog, then try again.');return;}
     busy=true;button.disabled=true;
     try{
-      caret.click();
+      xtrimPress(caret);
       const item=await new Promise(resolve=>{
         const check=()=>{const menu=document.querySelector('[role="menu"]');const block=menu?.querySelector('[data-testid="block"], [data-testid="unblock"]');if(block){cleanup();resolve(block);}};
         const observer=new MutationObserver(check);const timer=setTimeout(()=>{cleanup();resolve(null);},2000);
@@ -27,7 +27,7 @@
       if(mentioned&&mentioned.toLowerCase()!==handle.toLowerCase()){notify('The menu changed. Close it and try again.');return;}
       if(item.dataset.testid==='unblock'){blockedAccounts.set(handle.toLowerCase(),true);schedule();notify('@'+handle+' is already blocked.');return;}
       blockedAccounts.set(handle.toLowerCase(),false);schedule();
-      item.click();
+      xtrimPress(item);
     }finally{busy=false;button.disabled=false;}
   }
   function scan(){
@@ -38,7 +38,8 @@
     const own=document.querySelector('a[data-testid="AppTabBar_Profile_Link"]')?.getAttribute('href')?.slice(1).toLowerCase();
     for(const article of document.querySelectorAll('article[data-testid="tweet"]')){
       const handle=author(article);if(!handle||handle.toLowerCase()===own){article.querySelector('.xtrim-post-block')?.remove();continue;}
-      const grok=[...article.querySelectorAll('button[aria-label*="Grok"], [role="button"][aria-label*="Grok"]')].find(node=>node.closest('article')===article);
+      // X's rebuilt app labels it "Explain this post"; its icon is still Grok's.
+      const grok=[...article.querySelectorAll(':is(button,[role="button"]):is([aria-label*="Grok"],:has(svg[data-icon="icon-logo-grok"]))')].find(node=>node.closest('article')===article);
       if(!grok)continue;
       let button=article.querySelector('.xtrim-post-block');
       if(!button){

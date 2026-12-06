@@ -41,7 +41,7 @@ let browser;
  const load=async(url,html,prefs,scripts,styles=[])=>{
   body=html;await page.goto(url);await page.evaluate(shim,prefs);
   for(const file of styles)await page.addStyleTag({path:path.resolve(file)});
-  for(const file of ['content/page-route.js',...scripts])await page.addScriptTag({path:path.resolve(file)});
+  for(const file of ['content/page-route.js','content/x-web-compat.js',...scripts])await page.addScriptTag({path:path.resolve(file)});
   await page.waitForTimeout(250);
  };
  const shown=selector=>page.evaluate(s=>[...document.querySelectorAll(s)].map(el=>el.checkVisibility()),selector);
