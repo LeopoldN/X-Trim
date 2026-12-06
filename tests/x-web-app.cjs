@@ -24,6 +24,22 @@ main{width:100%;max-width:var(--x-main-column-width);margin:0 auto;min-width:0}
 aside{display:none}@media (min-width:1024px){aside{display:flex;flex-direction:column}}
 section{border:1px solid #333}`;
 const item=(label,href,icon,extra='')=>`<a aria-label="${label}" href="${href}" class="item"><span><span class="icon"><span><span><svg data-icon="icon-${icon}"><path d="M0 0h1"/></svg></span><span><svg data-icon="icon-${icon}-fill"><path d="M0 0h1"/></svg></span></span>${extra}</span><span class="label"><span data-label>${label.replace(/ \(.*\)$/,'')}</span></span></span></a>`;
+// Posts in the new app's markup: virtual-list rows placed by translateY, no test IDs, the
+// time as a plain link to the post, engagement buttons under data-engagement-action.
+const post=(i,id,text,{photos=0,liked=false}={})=>`<li data-index="${i}" id="row${i}" style="position:absolute;left:0;right:0;transform:translateY(${i*300}px)"><div role="link" data-href="/beta/status/${id}"><article id="p${i}">
+ <div data-anchor-to-hovered-child><div><a href="/beta"><span>Beta</span></a><span dir="ltr">@beta</span></div></div>
+ <a href="/beta/status/${id}">2h</a><button data-slot="xds-menu-trigger" aria-label="More"><svg data-icon="icon-more-dots-hor"><path d="M0 0h1"/></svg></button>
+ <div dir="auto" lang="en">${text}</div>
+ ${photos?`<div class="snap-x" style="display:flex;gap:4px">${Array.from({length:photos},(_,n)=>`<div data-slot="xds-context-menu-trigger" style="border:1px solid #333;border-radius:16px;width:200px;height:100px"><a href="/beta/status/${id}/photo/${n+1}"><img alt=""></a></div>`).join('')}</div>`:''}
+ <div role="group" aria-label="3 replies, 5 reposts, 10 likes, 1 bookmark, 1234 views">
+  <div data-engagement-action="reply"><button><svg></svg><span class="x-animated-count-visual">3</span></button></div>
+  <div data-engagement-action="retweet"><button aria-pressed="false"><svg></svg><span class="x-animated-count-visual">5</span></button></div>
+  <div data-engagement-action="like"><button aria-pressed="${liked}"><svg></svg><span class="x-animated-count-visual">10</span></button></div>
+  <div data-engagement-action="bookmark"><button aria-pressed="false"><svg></svg></button></div>
+ </div></article></div></li>`;
+// 1767225600000 ms (2026-01-01T00:00:00Z) as a post ID.
+const postId=((1767225600000n-1288834974657n)<<22n).toString();
+const posts=post(0,postId,'Hello from the new app',{photos:2,liked:true})+post(1,'2','A giveaway post')+post(2,'3','Third post');
 const home=`<!DOCTYPE html><html data-theme="dark"><head><style>${xcss}</style></head><body>
 <div class="page"><div class="grid">
  <div class="navcol"><div class="rail">
@@ -36,7 +52,7 @@ const home=`<!DOCTYPE html><html data-theme="dark"><head><style>${xcss}</style><
  </div></div>
  <div class="content">
   <main><div><header data-page-header><h1>Home</h1><div><a aria-label="X" href="/home"><svg data-icon="icon-logo-x"><path d="M0 0h1"/></svg></a></div></header>
-   <div><section><h2>Your Home Timeline</h2><div><div class="new"><button><div>Show 35 posts</div></button></div><ul><li data-index="0"><div role="link" data-href="/beta/status/1"><article>post</article></div></li></ul></div></section></div>
+   <div><section><h2>Your Home Timeline</h2><div><div class="new"><button><div>Show 35 posts</div></button></div><ul style="position:relative;height:1200px">${posts}</ul></div></section></div>
   </div></main>
   <aside><div><div><div><form role="search" aria-label="Search"><input></form></div>
    <section class="premium"><h2>Subscribe to Premium</h2><a href="/i/premium_sign_up">Subscribe</a></section>
@@ -76,6 +92,26 @@ let browser;
  assert.deepEqual(await page.evaluate(()=>['page','grid','nav-column','rail','content','main','right'].map(n=>document.querySelectorAll(`[data-xtrim-x-${n}]`).length)),[1,1,1,1,1,1,1]);
  assert.deepEqual(await box('main'),[316,600],'X’s own layout stays without width options');
  assert.deepEqual(await shown('aside > div > div > section'),[false,true,true,false],'Premium and Who to follow hidden by default');
+
+ // Posts get the old app's test IDs, so every post feature finds the same parts.
+ assert.deepEqual(await page.evaluate(()=>{const a=document.querySelector('#p0');const id=s=>[...a.querySelectorAll(s)].length;
+  return [a.dataset.testid,document.querySelector('#row0').dataset.testid,id('[data-testid="User-Name"]'),id('[data-testid="tweetText"]'),id('[data-testid="caret"]'),
+   [...a.querySelectorAll('[role="group"] button')].map(b=>b.dataset.testid).join(),a.querySelector('a[data-xtrim-time]')?.dataset.xtrimDatetime,id('[data-testid="tweetPhoto"]'),id('[data-xtrim-photo-row]')];}),
+  ['tweet','cellInnerDiv',1,1,1,'reply,retweet,unlike,bookmark','2026-01-01T00:00:00.000Z',2,1],'post parts labelled');
+ // Liking flips the label, as the old app's like/unlike test IDs did.
+ await page.evaluate(()=>document.querySelector('#p0 [data-engagement-action="like"] button').setAttribute('aria-pressed','false'));await page.waitForTimeout(50);
+ assert.equal(await page.evaluate(()=>document.querySelector('#p0 [data-engagement-action="like"] button').dataset.testid),'like');
+
+ // Filters, counts, seamless photos and focus mode on the new app's posts.
+ await load(home,{enabled:true,keywordFilters:'giveaway',filterMode:'remove',hideCounts:true,seamlessPhotos:true,focusMode:true});
+ await page.waitForFunction(()=>document.querySelector('#p1')?.getAttribute('data-xtrim-u')==='remove');
+ assert.deepEqual(await page.evaluate(()=>{const r=document.querySelector('#row1'),c=getComputedStyle(r);return [r.offsetHeight,c.visibility,c.display];}),[1,'hidden','block'],'a removed post keeps a 1px row so the rows below do not leave a gap');
+ assert.deepEqual(await shown('#row0, #row2'),[true,true],'other posts stay');
+ assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('#p0 .x-animated-count-visual')].map(el=>getComputedStyle(el).visibility)),['hidden','hidden','hidden'],'counts blanked');
+ assert.deepEqual(await page.evaluate(()=>{const row=document.querySelector('#p0 [data-xtrim-photo-row]'),[a,b]=row.children;return [getComputedStyle(row).columnGap,getComputedStyle(a).borderTopLeftRadius,getComputedStyle(a).borderTopRightRadius,getComputedStyle(b).borderTopRightRadius,getComputedStyle(a).borderTopWidth];}),['0px','8px','0px','8px','0px'],'seamless photo row');
+ assert.deepEqual(await shown('[data-xtrim-x-nav-column], aside'),[false,false],'focus mode hides the nav and right columns');
+ assert.deepEqual(await box('main'),[400,600],'focus mode centres the main column');
+ assert.deepEqual(await shown('.xtrim-focus-exit'),[true]);
 
  // Hide the right column: main stays 600px wide and the nav + main pair is centred.
  await load(home,{enabled:true,hideRightColumn:true});
@@ -118,5 +154,5 @@ let browser;
  assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-xtrim-xweb')),false,'old app not mistaken for the new one');
  assert.deepEqual(await shown('[data-testid="sidebarColumn"], header nav a[href="/i/grok"]'),[false,false]);
  assert.deepEqual(errors,[],'no script errors');
- await browser.close();console.log('PASS X rebuilt web app: detection, widths, right column, sidebar items, logo, Settings shortcut, Grok/Chat dock, new posts bar, and the old app still works');
+ await browser.close();console.log('PASS X rebuilt web app: detection, post labels, filters with 1px rows, counts, seamless photos, focus mode, widths, right column, sidebar items, logo, Settings shortcut, Grok/Chat dock, new posts bar, and the old app still works');
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>browser?.close());

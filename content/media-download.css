@@ -11,3 +11,6 @@
 @media(prefers-reduced-motion:reduce){.xtrim-download[data-indeterminate]::before{animation:none;width:100%;opacity:.3}.xtrim-download[data-busy]::before{transition:none}}
 
 .xtrim-download[data-error]{max-width:280px;white-space:normal;text-align:left;border-color:#f08b71}
+
+/* X's rebuilt app: photo and video frames are not positioned, so the button needs an anchor. */
+html[data-xtrim-xweb] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"]):has(> [data-xtrim-download]){position:relative}
