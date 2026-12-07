@@ -70,6 +70,32 @@ const stub=prefs=>{
  await page.waitForTimeout(80);
  assert.deepEqual(await visible(),['h-posts','p3','p4'],'other Explore tabs stay as X shows them');
  assert.equal(await page.evaluate(()=>document.documentElement.hasAttribute('data-xtrim-explore-posts')),false);
+ // X's rebuilt app: rows are li[data-index] placed by translateY in a ul sized to fit them all.
+ // Posts for you as the last section is cut off above, not shrunk to 1px rows, so the list's end
+ // stays off screen and X does not keep loading posts.
+ const row=(i,top,h,html)=>`<li data-index="${i}" id="x${i}" style="position:absolute;left:0;right:0;top:0;height:${h}px;transform:translateY(${top}px)">${html}</li>`;
+ const xweb=`<html><body><nav aria-label="Primary"></nav><main><div><ul id="xl" style="position:relative;height:1400px">
+ ${row(0,0,200,'<h2>Today’s News</h2><div role="link" data-href="/i/trending/1">Story</div>')}
+ ${row(1,200,100,'<div role="link" data-href="/search?q=a"><button data-slot="xds-menu-trigger" aria-label="More"></button>trend</div>')}
+ ${row(2,300,300,'<h2>Posts For You</h2><article>post 1</article>')}${row(3,600,400,'<article>post 2</article>')}${row(4,1000,400,'<article>post 3</article>')}
+ </ul></div></main></body></html>`;
+ await page.route('https://x.com/**',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:xweb}));
+ await page.goto('https://x.com/explore');
+ await page.evaluate(stub,{explorePosts:true});
+ await page.addStyleTag({path:path.resolve('content/explore.css')});
+ await page.addScriptTag({path:path.resolve('content/page-route.js')});await page.addScriptTag({path:path.resolve('content/x-web-compat.js')});await page.addScriptTag({path:path.resolve('content/explore.js')});
+ await page.waitForFunction(()=>document.getElementById('xl').hasAttribute('data-xtrim-explore-cut'));
+ const cut=()=>page.evaluate(()=>[document.getElementById('xl').getBoundingClientRect().height,...['x0','x1','x2','x4'].map(id=>document.getElementById(id).offsetHeight),getComputedStyle(document.getElementById('x2')).visibility]);
+ assert.deepEqual(await cut(),[300,200,100,300,400,'hidden'],'list cut above Posts for you; posts keep their size');
+ // Rows above it moving (a photo loading) moves the cut.
+ await page.evaluate(()=>{document.getElementById('x1').style.height='150px';for(const [id,top] of [['x2',350],['x3',650],['x4',1050]])document.getElementById(id).style.transform=`translateY(${top}px)`;});
+ await page.waitForFunction(()=>document.getElementById('xl').getBoundingClientRect().height===350);
+ await set({explorePosts:false});
+ assert.deepEqual(await page.evaluate(()=>[document.getElementById('xl').hasAttribute('data-xtrim-explore-cut'),document.getElementById('xl').getBoundingClientRect().height,getComputedStyle(document.getElementById('x2')).visibility]),[false,1400,'visible'],'switching it off restores the list');
+ // With Posts for you not last (another section after it), its rows fall back to 1px rows.
+ await set({explorePosts:true,exploreNews:true});
+ await page.evaluate(()=>document.getElementById('xl').insertAdjacentHTML('beforeend','<li data-index="5" id="x5" style="position:absolute;transform:translateY(1450px)"><div role="link" data-href="/i/trending/2">Story</div></li>'));
+ await page.waitForFunction(()=>!document.getElementById('xl').hasAttribute('data-xtrim-explore-cut')&&document.getElementById('x2').offsetHeight===1);
  await browser.close();
  console.log('explore: ok');
 })().catch(error=>{console.error(error);process.exit(1);});
