@@ -62,7 +62,10 @@
           if(rewrite(data?.variables))raw.body=JSON.stringify(data);
         }
       } catch {}
-      return nativeFetch.apply(this,arguments);
+      // Pass X's own arguments one by one. Handing the page's fetch this script's own
+      // arguments object (as .apply would) gives it an object it may not read in Firefox,
+      // and every request fails.
+      return arguments.length<2?nativeFetch(input):nativeFetch(input,init);
     });
   })();
 

@@ -1,4 +1,4 @@
-# X Trim 0.8.1 — reviewer notes
+# X Trim 0.8.2 — reviewer notes
 
 ## Code and packaging
 
