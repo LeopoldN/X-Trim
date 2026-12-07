@@ -52,7 +52,7 @@ const home=`<!DOCTYPE html><html data-theme="dark"><head><style>${xcss}</style><
  </div></div>
  <div class="content">
   <main><div><header data-page-header><h1>Home</h1><div><a aria-label="X" href="/home"><svg data-icon="icon-logo-x"><path d="M0 0h1"/></svg></a></div></header>
-   <div><section><h2>Your Home Timeline</h2><div><div class="new"><button><div>Show 35 posts</div></button></div><ul style="position:relative;height:1200px">${posts}</ul></div></section></div>
+   <div><section aria-labelledby="tl"><h2 id="tl">Your Home Timeline</h2><div><div class="new"><button><div>Show 35 posts</div></button></div><ul style="position:relative;height:1200px">${posts}</ul></div></section></div>
   </div></main>
   <aside><div><div><div><form role="search" aria-label="Search"><input></form></div>
    <section class="premium"><h2>Subscribe to Premium</h2><a href="/i/premium_sign_up">Subscribe</a></section>
@@ -112,6 +112,14 @@ let browser;
  assert.deepEqual(await shown('[data-xtrim-x-nav-column], aside'),[false,false],'focus mode hides the nav and right columns');
  assert.deepEqual(await box('main'),[400,600],'focus mode centres the main column');
  assert.deepEqual(await shown('.xtrim-focus-exit'),[true]);
+ // Writer mode clips the timeline rather than removing it, so its rows keep their size (X
+ // otherwise renders ever more posts behind it) and it comes back as it was.
+ const timeline=()=>page.evaluate(()=>{const s=document.querySelector('main section[aria-labelledby]');return [Math.round(s.getBoundingClientRect().height),getComputedStyle(s).visibility,document.querySelector('#row0').offsetHeight>0];});
+ const open=await timeline();
+ await page.evaluate(()=>changed({writerMode:true}));await page.waitForTimeout(100);
+ assert.deepEqual(await timeline(),[0,'hidden',true],'writer mode clips the timeline; rows keep their size');
+ await page.evaluate(()=>changed({writerMode:false}));await page.waitForTimeout(100);
+ assert.deepEqual(await timeline(),open,'the timeline returns unchanged');
 
  // Hide the right column: main stays 600px wide and the nav + main pair is centred.
  await load(home,{enabled:true,hideRightColumn:true});
