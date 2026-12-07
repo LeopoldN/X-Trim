@@ -2,7 +2,7 @@
 
 ## Rerun for 0.8.2
 
-Checked December 7, 2026. Fix release. In Firefox, 0.8.1's Following › Recent fetch wrapper (`content/usability.js`) passed its own `arguments` object to X's page `fetch` with `.apply`; the page cannot read content-script objects, so every fetch X's rebuilt app made failed and the timeline never loaded. The wrapper now passes X's own arguments one by one, as the XMLHttpRequest wrapper already did. Chrome was not affected (its page hook runs in the page). No new permissions, requests or data destinations. All Node tests pass. These are local pre-update checks, not Mozilla approval.
+Checked December 7, 2026. Fix release. In Firefox, 0.8.1's Following › Recent fetch wrapper (`content/usability.js`) passed its own `arguments` object to X's page `fetch` with `.apply`; the page cannot read content-script objects, so every fetch X's rebuilt app made failed and the timeline never loaded. The wrapper now passes X's own arguments one by one, as the XMLHttpRequest wrapper already did. Account details: the background About request reused the query ID of the last About request X made, but X's rebuilt app sends that request in a different shape, so X answered HTTP 422. It now copies X's request whole (query ID, the variable naming the account, other parameters), and keeps the previous request when X's names the account some other way. Chrome was not affected (its page hook runs in the page). No new permissions, requests or data destinations. All Node tests pass. These are local pre-update checks, not Mozilla approval.
 
 
 ## Rerun for 0.8.1
