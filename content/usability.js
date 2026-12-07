@@ -122,8 +122,19 @@
     return false;
   }
   const adHashtag=article=>[...article.querySelectorAll('[data-testid="tweetText"] a[href*="/hashtag/"]')].some(a=>/^\/hashtag\/(ad|ads|sponsored|spon)$/i.test(new URL(a.href).pathname));
+  // Without X's reply data (Firefox needs the optional api.x.com access for X's rebuilt app),
+  // the rebuilt app's badge still names the check: premium, business or government. Whether
+  // you follow the account is unknown then, so the Following timeline is left alone.
+  function badgeFact(article) {
+    if(!root.hasAttribute('data-xtrim-xweb'))return null;
+    const badge=[...article.querySelectorAll(':is([data-testid="User-Name"],[data-anchor-to-hovered-child]) use[href^="#icon-verified"]')].find(use=>use.closest('article')===article&&!use.closest('[data-slot="embedded-tweet-frame"]'));
+    if(!badge)return null;
+    if(xtrimPagePath()==='/home'&&document.querySelector('[role="tab"][data-pinned-timeline="following"][aria-selected="true"]'))return null;
+    const premium=/^#icon-verified(?:-premium)?(?:-color)?$/.test(badge.getAttribute('href'));
+    return {blue:true,verifiedType:premium?null:'other'};
+  }
   function verifiedReason(article,id,handle) {
-    const fact=facts.get(id);
+    const fact=facts.get(id)||badgeFact(article);
     if(!fact?.blue||fact.verifiedType||fact.following)return null;
     const match=route();
     if(handle&&(handle===ownHandle()))return null;

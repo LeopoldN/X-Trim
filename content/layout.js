@@ -363,9 +363,11 @@
           wrapper.setAttribute('data-xtrim-layout-wrapper', '');
         }
       }
+      // On Chat and Calls without their own width the header keeps growing as X has it, so the
+      // page stays centered; only the rail inside it takes the custom nav width.
       css = `@media (min-width: 700px) {
-        [data-xtrim-page-row] { justify-content: center !important; width: 100% !important; }${sizeNav ? `
-        header[role="banner"] { width: ${nav}px !important; min-width: ${nav}px !important; flex: 0 0 ${nav}px !important; }
+        [data-xtrim-page-row] { justify-content: center !important; width: 100% !important; }${sizeNav ? `${sizeFeed ? `
+        header[role="banner"] { width: ${nav}px !important; min-width: ${nav}px !important; flex: 0 0 ${nav}px !important; }` : ''}
         header[role="banner"] > div, header[role="banner"] > div > div, header[role="banner"] > div > div > div { width: ${nav}px !important; max-width: ${nav}px !important; }
         header[role="banner"] nav { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
         header[role="banner"] nav > :is(a,button) { max-width:100% !important; box-sizing:border-box !important; }` : ''}
@@ -377,7 +379,8 @@ ${sizeFeed ? `
         [data-testid="primaryColumn"] { width: ${feed}px !important; max-width: ${feed}px !important; min-width: 0 !important; flex: 0 0 ${feed}px !important; margin-left: 0 !important; margin-right: 0 !important; }
         [data-testid="sidebarColumn"] { width: ${right}px !important; max-width: ${right}px !important; min-width: 0 !important; margin-left: 0 !important; flex: 0 0 ${right}px !important; }
         [data-testid="sidebarColumn"] > div > div { max-width: 100% !important; }
-        html[data-xtrim-profile] [data-testid="primaryColumn"] .r-1ye8kvj.r-13qz1uu { width:100% !important; max-width:100% !important; margin-left:0 !important; margin-right:0 !important; }` : ''}
+        html[data-xtrim-profile] [data-testid="primaryColumn"] .r-1ye8kvj.r-13qz1uu { width:100% !important; max-width:100% !important; margin-left:0 !important; margin-right:0 !important; }
+        [data-testid="primaryColumn"] .r-1ye8kvj { max-width: 100% !important; }` : ''}
       }${sizeFeed ? `
       @media (min-width: 700px) and (max-width: ${nav + feed + right + 55}px) {
         [data-testid="sidebarColumn"] { display: none !important; }
@@ -405,7 +408,7 @@ ${sizeFeed ? `
       const expanded = nav >= 180 ? 1 : 0;
       css = `@media (min-width: 700px) {${nav ? `
         [data-xtrim-x-rail] { width: ${nav}px !important; --x-sidebar-expanded: ${expanded} !important; }` : ''}${sizeFeed ? `
-        [data-xtrim-x-page] { max-width: none !important; --x-main-column-width: ${feed}px !important; }
+        [data-xtrim-x-page] { max-width: none !important; --x-main-column-width: ${feed}px !important; --x-timeline-max-width: ${feed}px !important; }
         [data-xtrim-x-grid] { grid-template-columns: auto ${feed + right + gap}px !important; justify-content: center !important; }
         [data-xtrim-x-content] { grid-template-columns: ${hideRight ? `${feed}px` : `${feed}px ${right}px`} !important; column-gap: ${gap}px !important; }
         [data-xtrim-x-main] { width: ${feed}px !important; max-width: ${feed}px !important; }
