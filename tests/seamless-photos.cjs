@@ -20,7 +20,7 @@ const body=`<html><body style="width:500px"><main>
    window.changed=(changes,area)=>{for(const [k,v] of Object.entries(changes))prefs[k]=v.newValue;listeners.forEach(f=>f(changes,area));};
  });
  await page.addStyleTag({path:path.resolve('content/usability.css')});
- for(const file of ['content/page-route.js','content/usability.js'])await page.addScriptTag({path:path.resolve(file)});
+ for(const file of ['content/page-route.js','content/x-web-compat.js','content/usability.js'])await page.addScriptTag({path:path.resolve(file)});
  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-xtrim-seamless-photos'));
  const frames=scope=>page.evaluate(s=>[...document.querySelectorAll(s+' .frame')].map(el=>{const c=getComputedStyle(el),r=el.getBoundingClientRect();return {left:r.left,right:r.right,radius:[c.borderTopLeftRadius,c.borderTopRightRadius,c.borderBottomRightRadius,c.borderBottomLeftRadius].join(' '),border:c.borderTopWidth};}),scope);
  const seams=list=>list.slice(1).map((f,i)=>Math.round((f.left-list[i].right)*100)/100);

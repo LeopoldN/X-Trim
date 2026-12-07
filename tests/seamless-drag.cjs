@@ -18,7 +18,7 @@ let browser;
   window.browser={runtime:{onMessage:{addListener(){}},sendMessage:async()=>({over:false})},storage:{local:{get:async d=>({...d,...prefs}),set:async values=>{const changes={};for(const [k,v] of Object.entries(values)){prefs[k]=v;changes[k]={newValue:v};}listeners.forEach(f=>f(changes,'local'));}},onChanged:{addListener:f=>listeners.push(f)}}};
  });
  await page.addStyleTag({path:path.resolve('content/usability.css')});
- for(const file of ['content/page-route.js','content/usability.js'])await page.addScriptTag({path:path.resolve(file)});
+ for(const file of ['content/page-route.js','content/x-web-compat.js','content/usability.js'])await page.addScriptTag({path:path.resolve(file)});
  const list='[data-testid="ScrollSnap-List"]';
  const scroll=()=>page.evaluate(s=>document.querySelector(s).scrollLeft,list);
 

@@ -14,7 +14,7 @@ const body=`<html><body><main>${post(1,'alpha')}${post(2,'beta','<div role="link
    window.changed=(changes,area)=>{for(const [k,v] of Object.entries(changes))prefs[k]=v.newValue;listeners.forEach(f=>f(changes,area));};
  });
  for(const file of ['content/usability.css','content/post-block.css'])await page.addStyleTag({path:path.resolve(file)});
- for(const file of ['content/page-route.js','content/usability.js','content/post-block.js'])await page.addScriptTag({path:path.resolve(file)});
+ for(const file of ['content/page-route.js','content/x-web-compat.js','content/usability.js','content/post-block.js'])await page.addScriptTag({path:path.resolve(file)});
  const display=selector=>page.evaluate(s=>[...document.querySelectorAll(s)].map(el=>getComputedStyle(el).display),selector);
  await page.waitForFunction(()=>document.documentElement.hasAttribute('data-xtrim-hide-post-grok'));
  await page.getByRole('button',{name:'Block @alpha',exact:true}).waitFor();await page.getByRole('button',{name:'Block @beta',exact:true}).waitFor();

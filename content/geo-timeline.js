@@ -10,7 +10,7 @@
     const name=article.querySelector('[data-testid="User-Name"]');
     const link=name?.querySelector('a[href]');
     const handle=link?new URL(link.href).pathname.match(/^\/([a-z0-9_]{1,15})\/?$/i)?.[1]?.toLowerCase():null;
-    const time=[...article.querySelectorAll('a[href*="/status/"]')].find(a=>a.querySelector('time')&&a.closest('article')===article);
+    const time=[...article.querySelectorAll('a[href*="/status/"]')].find(a=>(a.querySelector('time')||a.hasAttribute('data-xtrim-time'))&&a.closest('article')===article);
     const id=time?new URL(time.href).pathname.match(/\/status\/(\d+)/)?.[1]:null;
     return handle&&id?{handle,id,key:handle+'/'+id}:null;
   }

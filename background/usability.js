@@ -20,8 +20,8 @@ function rememberTimelineData(root,tabId){
   const tweets={},promoted=new Set(),stack=[root];
   while(stack.length){
     let value=stack.pop();if(!value||typeof value!=='object')continue;
-    // Timeline entries carry promotedMetadata beside the tweet they advertise.
-    if(value.promotedMetadata&&value.tweet_results?.result){
+    // Timeline entries carry promotedMetadata (promoted_metadata from api.x.com) beside the tweet they advertise.
+    if((value.promotedMetadata||value.promoted_metadata)&&value.tweet_results?.result){
       const ad=value.tweet_results.result.tweet||value.tweet_results.result;
       if(typeof ad.rest_id==='string')promoted.add(ad.rest_id);
     }
@@ -30,7 +30,7 @@ function rememberTimelineData(root,tabId){
       const handle=user.core?.screen_name||user.legacy?.screen_name;
       tweets[value.rest_id]={
         handle:typeof handle==='string'?handle.toLowerCase():null,
-        blue:user.is_blue_verified===true,
+        blue:user.is_blue_verified===true||user.verification?.is_blue_verified===true,
         verifiedType:user.verification?.verified_type||user.legacy?.verified_type||null,
         following:(user.relationship_perspectives?.following??user.legacy?.following)===true,
         sponsored:sponsoredFlag(value)

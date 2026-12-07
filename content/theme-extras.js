@@ -34,10 +34,12 @@
       const post='article[data-testid="tweet"]>div>div';
       const spacer=`${post}>div:first-child:not(:has(:not(div))):not(:has([data-testid]))`;
       css+=`${spacer},${spacer} div{height:${gap}px !important;min-height:0 !important;}${post}>div>div:has([data-testid="User-Name"]){padding-bottom:${gap}px !important;}`;
+      // X's rebuilt app pads the timeline row around the post instead.
+      css+=`html[data-xtrim-xweb] [data-testid="cellInnerDiv"] [role="link"]:has(> article[data-testid="tweet"]){padding-top:${gap}px !important;padding-bottom:${gap}px !important;}`;
     }
     // The divider is a bottom border on the timeline cell's first wrapper; the root
     // attribute outranks the custom theme's border color.
-    if(settings.hideDividers)css+='html[data-xtrim-dividers] [data-testid="cellInnerDiv"]>div{border-bottom-color:transparent !important;}';
+    if(settings.hideDividers)css+='html[data-xtrim-dividers] [data-testid="cellInnerDiv"]>div,html[data-xtrim-dividers][data-xtrim-xweb] [data-testid="cellInnerDiv"] [role="link"]:has(> article){border-bottom-color:transparent !important;}';
     if(settings.followColors) {
       const accent=(settings.themeMode==='custom'&&hex(settings.themeCustom?.accent))||'#1D9BF0';
       const text=contrast(accent);

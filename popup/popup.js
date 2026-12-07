@@ -300,8 +300,15 @@ document.getElementById('read-more').onclick = async () => {
  } catch { document.getElementById('status').textContent = 'Open or reload X first.'; }
 };
 document.getElementById('reset').onclick = async () => { await browser.storage.local.set(defaults); await init(); };
-const xSiteAccess={origins:['https://x.com/*','https://twitter.com/*']};
-browser.permissions.contains(xSiteAccess).then(allowed=>{document.getElementById('access').hidden=allowed;}).catch(()=>{});
+// X's rebuilt web app loads posts from api.x.com. Firefox reads those replies (video
+// downloads, ad and Premium filters) only with access there too; Chrome reads them in the page.
+const xApiAccess=browser.webRequest?.filterResponseData?['https://api.x.com/*']:[];
+const xSiteAccess={origins:['https://x.com/*','https://twitter.com/*',...xApiAccess]};
+Promise.all([browser.permissions.contains({origins:['https://x.com/*','https://twitter.com/*']}),browser.permissions.contains(xSiteAccess)]).then(([site,all])=>{
+ document.getElementById('access').hidden=all;
+ // X itself is allowed; only api.x.com is missing.
+ if(site&&!all)document.querySelector('#access p').textContent='X’s new web app loads posts from api.x.com. Allow X Trim there too so video downloads and the ad and Premium filters work on it.';
+}).catch(()=>{});
 document.getElementById('allow-x').onclick=async()=>{
  try{
    // Request directly inside the click handler to keep the user gesture.

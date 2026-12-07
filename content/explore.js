@@ -10,6 +10,9 @@
   // The Explore tab itself; Trending, News, Sports and Entertainment stay as X shows them.
   const exploreTab=()=>/^\/explore(?:\/tabs\/for[_-]you)?\/?$/i.test(xtrimPagePath());
 
+  // X's rebuilt app puts a plain h2 at the top of a section, usually in its first content row.
+  const heading=cell=>cell.querySelector('h2[role="heading"]')||(typeof xtrimXweb==='function'&&xtrimXweb()?cell.querySelector('h2'):null);
+
   // What one cell holds, from X's test IDs and structure only, never its words.
   // X draws the Sports scores and the league row ("NFL Powered by ...") with its newer
   // renderer, which has no test IDs; its root class is the only marker.
@@ -20,7 +23,7 @@
     // News stories and trends share one test ID; only trends carry a More menu.
     const trend=cell.querySelector('[data-testid="trend"]');
     if(trend)return trend.querySelector('[data-testid="caret"]')?'trends':'news';
-    if(cell.querySelector('h2[role="heading"]'))return 'heading';
+    if(heading(cell))return 'heading';
     // Spacers between sections, and the loading row at the bottom.
     if(!cell.textContent.trim()&&!cell.querySelector('img, video, article, [data-testid]'))return 'filler';
     return null;
@@ -34,7 +37,7 @@
     for(let i=0;i<cells.length;i++)if(kinds[i]!=='heading'&&kinds[i]!=='filler')result[i]=kinds[i];
     for(let i=cells.length-1;i>=0;i--) {
       if(kinds[i]!=='heading')continue;
-      const text=cells[i].querySelector('h2[role="heading"]').textContent.trim();
+      const text=heading(cells[i]).textContent.trim();
       let next=i+1;
       while(next<cells.length&&(kinds[next]==='filler'||kinds[next]==='heading'))next++;
       const section=next<cells.length?result[next]:null;

@@ -2,7 +2,7 @@
   const defaults = { themeMode:'default', themeCustom:{accent:'#1D9BF0'}, enabled: true, premium: true, hideRightColumn: false, follow: true, trends: false, news: false, floatingGrok: false, floatingMessages: false, twitterLogo: false, settingsShortcut: false, moreOptions: [], added: [], postAbout: false, profileAbout: false, profileCustomWidth: false, profileWidth: 800, profileFont: "default", profilePostCount: false, profileSquareAvatar: false, profileAvatarBorder: false, profileAvatarBorderColor: "#1DA1F2", chatCustomWidth: false, chatWidth: 1000, callsCustomWidth: false, callsWidth: 900, customWidths: false, navWidth: 272, feedWidth: 600, rightWidth: 350, hidden: [] };
   let settings = defaults, timer;
   const style = document.createElement('style');
-  style.textContent = "[data-xtrim-hidden] { display: none !important; }\nhtml[data-xtrim-twitter] :is(header[role=\"banner\"] h1 a[href=\"/home\"], [data-xtrim-x-nav-column] a[href=\"/home\"][aria-label=\"X\"], [data-xtrim-x-main] header a[href=\"/home\"][aria-label=\"X\"]) { position: relative; }\nhtml[data-xtrim-twitter] :is(header[role=\"banner\"] h1 a[href=\"/home\"], [data-xtrim-x-nav-column] a[href=\"/home\"][aria-label=\"X\"], [data-xtrim-x-main] header a[href=\"/home\"][aria-label=\"X\"]) svg { visibility: hidden !important; }\nhtml[data-xtrim-twitter] :is(header[role=\"banner\"] h1 a[href=\"/home\"], [data-xtrim-x-nav-column] a[href=\"/home\"][aria-label=\"X\"], [data-xtrim-x-main] header a[href=\"/home\"][aria-label=\"X\"])::before { content: ''; position: absolute; width: 30px; height: 30px; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #1da1f2; mask: url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M23.954%204.57a10%2010%200%200%201-2.825.775%204.958%204.958%200%200%200%202.163-2.723%209.99%209.99%200%200%201-3.127%201.195%204.916%204.916%200%200%200-8.384%204.482A13.944%2013.944%200%200%201%201.64%203.162a4.916%204.916%200%200%200%201.523%206.574%204.904%204.904%200%200%201-2.229-.616v.061a4.917%204.917%200%200%200%203.946%204.818%204.936%204.936%200%200%201-2.224.084%204.923%204.923%200%200%200%204.6%203.419A9.868%209.868%200%200%201%200%2019.54a13.94%2013.94%200%200%200%207.548%202.212c9.057%200%2014.01-7.503%2014.01-14.01%200-.213-.005-.425-.014-.637a10.012%2010.012%200%200%200%202.46-2.548z%22%2F%3E%3C%2Fsvg%3E\") center / contain no-repeat; pointer-events: none; }";
+  style.textContent = "[data-xtrim-hidden] { display: none !important; }\nhtml[data-xtrim-xweb] li[data-index][data-xtrim-hidden] { display: block !important; height: 1px !important; min-height: 0 !important; padding: 0 !important; overflow: hidden !important; visibility: hidden !important; }\nhtml[data-xtrim-twitter] :is(header[role=\"banner\"] h1 a[href=\"/home\"], [data-xtrim-x-nav-column] a[href=\"/home\"][aria-label=\"X\"], [data-xtrim-x-main] header a[href=\"/home\"][aria-label=\"X\"]) { position: relative; }\nhtml[data-xtrim-twitter] :is(header[role=\"banner\"] h1 a[href=\"/home\"], [data-xtrim-x-nav-column] a[href=\"/home\"][aria-label=\"X\"], [data-xtrim-x-main] header a[href=\"/home\"][aria-label=\"X\"]) svg { visibility: hidden !important; }\nhtml[data-xtrim-twitter] :is(header[role=\"banner\"] h1 a[href=\"/home\"], [data-xtrim-x-nav-column] a[href=\"/home\"][aria-label=\"X\"], [data-xtrim-x-main] header a[href=\"/home\"][aria-label=\"X\"])::before { content: ''; position: absolute; width: 30px; height: 30px; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #1da1f2; mask: url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M23.954%204.57a10%2010%200%200%201-2.825.775%204.958%204.958%200%200%200%202.163-2.723%209.99%209.99%200%200%201-3.127%201.195%204.916%204.916%200%200%200-8.384%204.482A13.944%2013.944%200%200%201%201.64%203.162a4.916%204.916%200%200%200%201.523%206.574%204.904%204.904%200%200%201-2.229-.616v.061a4.917%204.917%200%200%200%203.946%204.818%204.936%204.936%200%200%201-2.224.084%204.923%204.923%200%200%200%204.6%203.419A9.868%209.868%200%200%201%200%2019.54a13.94%2013.94%200%200%200%207.548%202.212c9.057%200%2014.01-7.503%2014.01-14.01%200-.213-.005-.425-.014-.637a10.012%2010.012%200%200%200%202.46-2.548z%22%2F%3E%3C%2Fsvg%3E\") center / contain no-repeat; pointer-events: none; }";
   document.documentElement.append(style);
   // X is moving to a rebuilt web app (x-web, late 2026): Tailwind markup with no #react-root,
   // no header[role="banner"] and almost no data-testid. X picks the old or new app per page load,
@@ -229,7 +229,7 @@
     if (profileTabs.includes(parts[1].toLowerCase())) return true;
     // X adds profile tabs over time; also accept any path linked from the profile's own tab bar.
     const path = '/' + parts.join('/').toLowerCase();
-    return [...document.querySelectorAll('[data-testid="primaryColumn"] nav[aria-label="Profile timelines"] a[href]')]
+    return [...document.querySelectorAll('[data-testid="primaryColumn"] :is(nav[aria-label="Profile timelines"],[data-xtrim-profile-tabs]) a[href]')]
       .some(link => new URL(link.href).pathname.replace(/\/$/, '').toLowerCase() === path);
   }
   function isProfilePage() {
@@ -237,7 +237,7 @@
     if (document.documentElement.hasAttribute('data-xtrim-xweb')) return isProfileRoute();
     return isProfileRoute() &&
       !!document.querySelector('[data-testid="primaryColumn"] [data-testid="UserName"]') &&
-      !!document.querySelector('[data-testid="primaryColumn"] nav[aria-label="Profile timelines"]');
+      !!document.querySelector('[data-testid="primaryColumn"] :is(nav[aria-label="Profile timelines"],[data-xtrim-profile-tabs])');
   }
   const profileStyle = document.createElement('style');
   document.documentElement.append(profileStyle);
@@ -261,6 +261,8 @@
         const color = /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#1D9BF0';
         // Recolor the existing outer ring, behind the smaller photo layer.
         css += `${avatarScope} a[href$="/photo"] > div:first-child > div {background-color:${color} !important;}`;
+        // X's rebuilt app: the avatar link is the container; its ring color is a variable.
+        css += `${avatarScope}[href$="/photo"] {--avatar-ring:${color} !important;}`;
       }
 
     }
@@ -276,33 +278,40 @@
       });
       // The header count follows the tab: "posts", "photos & videos" on Media, "likes" on Likes.
       const countText = /^([\d,.]+[KM]?)\s+([a-z][a-z &]{0,30})$/i;
-      const source = [...primary.querySelectorAll('h2')].map(heading => heading.nextElementSibling)
-        .find(el => el && countText.test(el.textContent.trim()));
+      // X's rebuilt app has no h2 there: the count follows the name in the sticky bar by the Back button.
+      const back = primary.querySelector('button[aria-label="Back"]')?.parentElement;
+      const source = [...primary.querySelectorAll('h2'), ...(back ? back.querySelectorAll('div') : [])]
+        .map(heading => heading.tagName === 'H2' ? heading.nextElementSibling : heading.previousElementSibling ? heading : null)
+        .find(el => el && !el.children.length && countText.test(el.textContent.trim()));
       if (followers && source) {
         source.setAttribute('data-xtrim-profile-post-source', '');
+        // The old app wraps each stat link in its own div; the rebuilt app puts the links side by side.
+        const holder = followers.parentElement.querySelectorAll(':scope > a[href]').length > 1 ? followers : followers.parentElement;
         let count = existing;
-        if (!count || count.previousElementSibling !== followers.parentElement) {
+        if (!count || count.previousElementSibling !== holder) {
           if (count) count.remove();
           count = document.createElement('div');
-          count.className = followers.parentElement.className;
+          count.className = holder === followers ? '' : holder.className;
           count.setAttribute('data-xtrim-profile-posts', '');
-          followers.parentElement.after(count);
+          holder.after(count);
         }
         const match = source.textContent.trim().match(countText);
         const label = match[2][0].toUpperCase() + match[2].slice(1).toLowerCase();
         const text = match[1] + ' ' + label;
         if (count.textContent !== text) {
           const stat = document.createElement('span');
-          stat.className = followers.className;
-          if (followers.getAttribute('style')) stat.setAttribute('style', followers.getAttribute('style'));
-          const nativeSpans = [...followers.children].filter(el => el.tagName === 'SPAN');
+          // The rebuilt app wraps the number and label in one div inside the link.
+          const inner = followers.children.length === 1 && followers.firstElementChild.tagName === 'DIV' ? followers.firstElementChild : followers;
+          stat.className = inner.className;
+          if (inner.getAttribute('style')) stat.setAttribute('style', inner.getAttribute('style'));
+          const nativeSpans = [...inner.children].filter(el => el.tagName === 'SPAN');
           const number = nativeSpans[0] ? nativeSpans[0].cloneNode(true) : document.createElement('span');
           const caption = nativeSpans[1] ? nativeSpans[1].cloneNode(true) : document.createElement('span');
           number.textContent = match[1]; caption.textContent = label;
           stat.append(number, document.createTextNode(' '), caption);
           count.replaceChildren(stat);
         }
-        css += `${scope} [data-xtrim-profile-post-source]{display:none !important;} ${scope} [data-xtrim-profile-posts]{margin-left:20px;white-space:nowrap;} `;
+        css += `${scope} [data-xtrim-profile-post-source]{display:none !important;} ${scope} [data-xtrim-profile-posts]{margin-left:20px;white-space:nowrap;} ${scope} a + [data-xtrim-profile-posts]{margin-left:0;} `;
       } else if (existing) existing.remove();
     }
     if (profileStyle.textContent !== css) profileStyle.textContent = css;

@@ -1,4 +1,15 @@
-# Submission checks — X Trim 0.8.0
+# Submission checks — X Trim 0.8.1
+
+## Rerun for 0.8.1
+
+Checked December 6, 2026. 0.8.1 ports every remaining feature to X's rebuilt web app, so X Trim works the same whichever app X serves on a page load. The content scripts were run on live x.com in Chrome on the new app, signed in, with the user's permission, and the labels, counts, times, filters, Grok button, seamless photos, Home tabs, writer mode, Block button, download buttons and Explore sections were checked there; nothing was posted, liked, followed or blocked (X's Block dialog was opened from the Block button and cancelled). Features that need the background page (account details, country filter, downloads themselves) were checked against the new app's markup and API replies. These are local pre-update checks, not Mozilla approval.
+
+- `content/x-web-compat.js` (new, runs right after `page-route.js`): on the new app only, labels X's markup with the old app's test IDs (post, name, text, More, engagement buttons, photos, videos, profile header, tabs, trends, menus, Block dialog, main and right columns) and a few `data-xtrim-*` marks, such as the post time and its date from the post ID. It only adds attributes. Base UI menus and tabs need pointer events, so menu clicks use a small helper that dispatches them.
+- Post features on the new app: counts and exact numbers, time format, keyword / no-media / Premium / promoted filters, Hide action bar, Grok button, seamless photos, Block button, media download buttons, country filter, account details, Media tab, For you / Following tabs, writer and focus mode, new posts bar, Explore sections, theme and theme extras. A removed post's row keeps 1px on the new app, because X places each row by measuring the one above.
+- Theme: on the new app the palette is applied through X's own `--x-*` color tokens instead of scanning computed colors.
+- `manifest.json`, `chrome/manifest.json`: `https://api.x.com/*` is a new **optional** host permission. The new app sends X's own GraphQL and blocks requests there instead of `x.com/i/api`; with it granted, the existing response filter and header reading cover those same requests (Firefox asks for it from the popup's Always allow on X button). No new required permissions, no requests of X Trim's own, no new data destinations. The Chrome build reads those replies in the page instead and never requests it.
+- `tests/x-web-app.cjs` now also covers post labels, filters with 1px rows, counts, seamless photos and focus mode on the new app. All 20 Node tests pass.
+
 
 ## Rerun for 0.8.0
 

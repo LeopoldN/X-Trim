@@ -1,6 +1,9 @@
 /* Usability rules. usability.js sets the root flags from settings. */
 html[data-xtrim-hide-foryou][data-xtrim-route-home] [data-testid="primaryColumn"] [role="tablist"] > [data-xtrim-foryou]{display:none!important}
 article[data-xtrim-u="remove"], [data-testid="cellInnerDiv"]:has(article[data-xtrim-u="remove"]){display:none!important}
+/* X's rebuilt app places each timeline row below the one before by measuring it, and keeps
+   the old space for a row with no height. A removed post's row keeps 1px instead. */
+html[data-xtrim-xweb] [data-testid="cellInnerDiv"]:has(article[data-xtrim-u="remove"]){display:block!important;height:1px!important;min-height:0!important;padding:0!important;overflow:hidden!important;visibility:hidden!important}
 article[data-xtrim-u="hide"] > :not(.xtrim-u-notice){display:none!important}
 html body article[data-testid="tweet"][data-xtrim-u="highlight"]{border:1px solid var(--x-fg-brand,#1d9bf0)!important}
 .xtrim-u-notice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 4px;font:13px/1.4 TwitterChirp,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--x-fg-secondary,inherit);width:100%;box-sizing:border-box}
@@ -9,15 +12,17 @@ html body article[data-testid="tweet"][data-xtrim-u="highlight"]{border:1px soli
 .xtrim-u-notice button:focus-visible{outline:2px solid var(--x-fg-brand,#1d9bf0);outline-offset:3px}
 
 /* Vanity counts: keep the buttons, blank their numbers (the space stays so icons do not jump). */
-html[data-xtrim-hide-counts] article [role="group"] :is(button,[role="button"]):is([data-testid="reply"],[data-testid="retweet"],[data-testid="unretweet"],[data-testid="like"],[data-testid="unlike"],[data-testid="bookmark"],[data-testid="removeBookmark"]) span{visibility:hidden!important}
+html[data-xtrim-hide-counts]:not([data-xtrim-xweb]) article [role="group"] :is(button,[role="button"]):is([data-testid="reply"],[data-testid="retweet"],[data-testid="unretweet"],[data-testid="like"],[data-testid="unlike"],[data-testid="bookmark"],[data-testid="removeBookmark"]) span{visibility:hidden!important}
 html[data-xtrim-hide-counts] article [role="group"] > div:has(> a[href$="/analytics"]),
 html[data-xtrim-hide-counts] [aria-modal="true"] [role="group"] > div:has(> a[href$="/analytics"]),
 html[data-xtrim-hide-counts] [data-xtrim-views]{display:none!important}
+/* X's rebuilt app: the number is its own span beside the icon, inside the same pill. */
+html[data-xtrim-hide-counts][data-xtrim-xweb] article [role="group"] .x-animated-count-visual{visibility:hidden!important}
 html[data-xtrim-hide-actions] article[data-testid="tweet"] [role="group"]:has([data-testid="reply"]){display:none!important}
 
 /* Grok button beside a post's More menu. Its wrapper goes too, so the control group's gap closes. */
-html[data-xtrim-hide-post-grok] article[data-testid="tweet"] :is(button,[role="button"])[aria-label*="Grok"],
-html[data-xtrim-hide-post-grok] article[data-testid="tweet"] div:has(> :is(button,[role="button"])[aria-label*="Grok"]):not(:has([data-testid="caret"])){display:none!important}
+html[data-xtrim-hide-post-grok] article[data-testid="tweet"] :is(button,[role="button"]):is([aria-label*="Grok"],:has(svg[data-icon="icon-logo-grok"])),
+html[data-xtrim-hide-post-grok] article[data-testid="tweet"] div:has(> :is(button,[role="button"]):is([aria-label*="Grok"],:has(svg[data-icon="icon-logo-grok"]))):not(:has([data-testid="caret"])){display:none!important}
 
 /* Seamless photos: X shows multi-photo posts as a sideways scroll-snap row with a 4px gap
    and a rounded, bordered frame around each photo. Drop the gap and the frames' inner
@@ -28,10 +33,17 @@ html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [
 html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])) > [role="presentation"]:first-child > div{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important}
 html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])) > [role="presentation"]:last-child > div{border-top-right-radius:8px!important;border-bottom-right-radius:8px!important}
 
+/* X's rebuilt app: the row (marked by x-web-compat.js) holds the photo frames directly. */
+html[data-xtrim-seamless-photos] article [data-xtrim-photo-row]{gap:0!important;column-gap:0!important}
+html[data-xtrim-seamless-photos] article [data-xtrim-photo-row] > *{border-radius:0!important;border-width:0!important}
+html[data-xtrim-seamless-photos] article [data-xtrim-photo-row] > :first-child{border-top-left-radius:8px!important;border-bottom-left-radius:8px!important}
+html[data-xtrim-seamless-photos] article [data-xtrim-photo-row] > :last-child{border-top-right-radius:8px!important;border-bottom-right-radius:8px!important}
+
 /* Dragging a seamless photo row: no snapping or text selection until the mouse is released. */
 html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"]:has(> [role="presentation"] :is([data-testid="tweetPhoto"],[data-testid="videoPlayer"])){cursor:grab}
-html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"][data-xtrim-dragging]{scroll-snap-type:none!important;cursor:grabbing;user-select:none}
-html[data-xtrim-seamless-photos] article [data-testid="ScrollSnap-List"][data-xtrim-dragging] *{pointer-events:none}
+html[data-xtrim-seamless-photos] article [data-xtrim-photo-row]{cursor:grab}
+html[data-xtrim-seamless-photos] article :is([data-testid="ScrollSnap-List"],[data-xtrim-photo-row])[data-xtrim-dragging]{scroll-snap-type:none!important;cursor:grabbing;user-select:none}
+html[data-xtrim-seamless-photos] article :is([data-testid="ScrollSnap-List"],[data-xtrim-photo-row])[data-xtrim-dragging] *{pointer-events:none}
 /* The Seamless switch beside the opened post's time and views. It takes the row's own font and color. */
 .xtrim-seamless-toggle{white-space:nowrap}
 .xtrim-seamless-dot{padding:0 4px}
@@ -47,14 +59,20 @@ html[data-xtrim-focus] [data-testid="BottomBar"]{display:none!important}
 html[data-xtrim-focus] main[role="main"]{align-items:center!important;flex-grow:1!important;width:100%!important;max-width:none!important}
 html[data-xtrim-focus] main[role="main"] > div{margin:0 auto!important}
 html[data-xtrim-focus] [data-testid="primaryColumn"]{margin-left:auto!important;margin-right:auto!important}
-html[data-xtrim-writer][data-xtrim-route-home] [data-testid="primaryColumn"] section[role="region"],
+html[data-xtrim-writer][data-xtrim-route-home] [data-testid="primaryColumn"] section:is([role="region"],[aria-labelledby]),
 html[data-xtrim-writer][data-xtrim-route-home] [data-testid="primaryColumn"] [data-xtrim-home-tabs]{display:none!important}
+/* X's rebuilt app: hide the nav and right columns (marked by layout.js) and center the main column. */
+html[data-xtrim-focus] :is([data-xtrim-x-nav-column],[data-xtrim-x-right]){display:none!important}
+html[data-xtrim-focus] [data-xtrim-x-page]{max-width:none!important}
+html[data-xtrim-focus] [data-xtrim-x-grid]{grid-template-columns:minmax(0,1fr)!important;justify-content:center!important}
+html[data-xtrim-focus] [data-xtrim-x-content]{grid-template-columns:minmax(0,var(--x-main-column-width,600px))!important;justify-content:center!important;column-gap:0!important}
 .xtrim-focus-exit{position:fixed;top:12px;left:12px;z-index:2147483646;border:1px solid var(--x-border-primary,#2f3336);border-radius:999px;padding:6px 12px;background:var(--x-bg-primary,#000);color:var(--x-fg-primary,#e7e9ea);font:13px/1.2 TwitterChirp,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;opacity:.6;cursor:pointer}
 .xtrim-focus-exit:hover,.xtrim-focus-exit:focus-visible{opacity:1}
 
 /* New posts: the "Show N posts" bar at the top of the timeline and the floating pill. */
 html[data-xtrim-hide-new-posts] [data-xtrim-new-posts],
-html[data-xtrim-hide-new-posts] [role="status"]:has(> button [data-testid="pillLabel"]){display:none!important}
+html[data-xtrim-hide-new-posts] [role="status"]:has(> button [data-testid="pillLabel"]),
+html[data-xtrim-hide-new-posts][data-xtrim-xweb] main [role="status"][data-top-chrome-follow]:has(button){display:none!important}
 
 /* X Money's dollar buttons on profiles (yours, and "Send or Request" on others), when Sidebar › Money is off. */
 html[data-xtrim-hide-money] :is([data-testid="ownProfilePaymentsButton"],[data-testid="ownProfileMoneyCoreWidget"],[data-testid="paymentsFromProfile"]){display:none!important}
