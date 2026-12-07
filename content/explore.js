@@ -52,7 +52,7 @@
   function apply() {
     const active=loaded&&settings.enabled!==false&&exploreTab();
     for(const [section,key] of Object.entries(sections))root.toggleAttribute('data-xtrim-explore-'+section,active&&!!settings[key]);
-    if(!active)return;
+    if(!active){setCut('');return;}
     const column=document.querySelector('[data-testid="primaryColumn"]');
     if(!column)return;
     const lists=new Set([...column.querySelectorAll('[data-testid="cellInnerDiv"]')].map(cell=>cell.parentElement));
@@ -63,7 +63,34 @@
         if(section){if(cell.getAttribute('data-xtrim-explore')!==section)cell.setAttribute('data-xtrim-explore',section);}
         else if(cell.hasAttribute('data-xtrim-explore'))cell.removeAttribute('data-xtrim-explore');
       });
+      cutPosts(list,cells);
     }
+  }
+
+  // X's rebuilt app keeps loading Posts for you while the end of its list is on screen. Hidden
+  // as 1px rows, the posts never move the end away, so X loaded posts without stopping. When
+  // they are the last section, the list is cut off just above them instead: the posts keep
+  // their size behind the cut, so the end stays far off screen and X loads only as usual.
+  const cutStyle=document.createElement('style');
+  let cutCss='';
+  function cutPosts(list,cells) {
+    const xweb=typeof xtrimXweb==='function'&&xtrimXweb()&&list.matches('ul');
+    const index=cell=>Number(cell.getAttribute('data-index'));
+    const rows=xweb&&settings.explorePosts?cells.filter(cell=>cell.hasAttribute('data-index')).sort((a,b)=>index(a)-index(b)):[];
+    const first=rows.findIndex(cell=>cell.getAttribute('data-xtrim-explore')==='posts');
+    // Only when nothing but posts follows, and the row above the first post is rendered (X
+    // drops rows far off screen), so the cut lands right above the section.
+    const last=first>=0&&rows.slice(first).every(cell=>['posts',null].includes(cell.getAttribute('data-xtrim-explore')));
+    if(!last){list.removeAttribute('data-xtrim-explore-cut');setCut('');return;}
+    if(first===0||index(rows[first-1])!==index(rows[first])-1)return; // keep the cut from when it was on screen
+    const top=Math.max(0,Math.round(rows[first].getBoundingClientRect().top-list.getBoundingClientRect().top));
+    if(!list.hasAttribute('data-xtrim-explore-cut'))list.setAttribute('data-xtrim-explore-cut','');
+    setCut(`html[data-xtrim-xweb][data-xtrim-explore-posts] main ul[data-xtrim-explore-cut]{height:${top}px!important;min-height:0!important;max-height:${top}px!important;overflow:hidden!important}`);
+  }
+  function setCut(css) {
+    if(css===cutCss)return;
+    cutCss=css;cutStyle.textContent=css;
+    if(css&&!cutStyle.isConnected)(document.head||document.documentElement).append(cutStyle);
   }
 
   let queued=false,lastPath='';
@@ -76,7 +103,7 @@
     if(path!==lastPath){lastPath=path;schedule();return;}
     if(!exploreTab())return;
     for(const record of records)if(record.target.closest?.('[data-testid="primaryColumn"]')){schedule();return;}
-  }).observe(root,{childList:true,subtree:true});
+  }).observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['style']}); // rows move by style
   browser.storage.local.get(defaults).then(value=>{settings=value;loaded=true;apply();});
   browser.storage.onChanged.addListener((changes,area)=>{
     if(area!=='local'||!keys.some(key=>key in changes))return;

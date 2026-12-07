@@ -29,6 +29,7 @@ const shell=`<div id="react-root" style="display:flex;flex-direction:row;width:1
  // General custom widths size the feed, never the full Chat page: X shows its two panes side by side there.
  const general=await after(()=>set({customWidths:true,feedWidth:640,navWidth:260}));
  assert(general.column>1300,'custom feed width does not squeeze the Chat page');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.querySelector('header[role="banner"]')).flexBasis),'auto','the header keeps growing as X has it (only its rail narrows), so Chat stays centered');
  await after(()=>set({customWidths:false}));
  const chat=await after(()=>set({chatCustomWidth:true,chatWidth:900}));
  assert.deepEqual([chat.column,chat.inner],[900,900],'Chat page uses its own width');

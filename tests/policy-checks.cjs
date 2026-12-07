@@ -21,6 +21,15 @@ async function accountChecks(){
  assert.equal((await context.lookupAbout({...message,refresh:true},sender)).ok,true);
  assert.match(relayed.at(-1).url,/^https:\/\/x\.com\/i\/api\/graphql\/[^/]+\/AboutAccountQuery\?/);assert.equal(relayed.at(-1).headers['x-csrf-token'],message.csrf);
  relayReply=null;assert.equal((await context.lookupAbout({...message,refresh:true},sender)).error,'network-error');
+ // X's own About request is copied as a whole: its query ID, the variable naming the account and
+ // its other parameters. A request that names the account some other way is not reused (HTTP 422).
+ const hook=browser.webRequest.onBeforeSendHeaders.listeners[0];
+ hook({tabId:-1,url:'https://api.x.com/graphql/NEWID/AboutAccountQuery?variables=%7B%22userId%22%3A%2242%22%7D&features=%7B%7D'});
+ await context.lookupAbout({...message,refresh:true},sender);assert.match(relayed.at(-1).url,/\/graphql\/XRqGa7EeokUU5kppkh13EA\/AboutAccountQuery\?variables=%7B%22screenName%22%3A%22example%22%7D$/);
+ hook({tabId:-1,url:'https://api.x.com/graphql/NEWID/AboutAccountQuery?variables=%7B%22screen_name%22%3A%22someone%22%2C%22withX%22%3Atrue%7D&features=%7B%22f%22%3Atrue%7D'});
+ await context.lookupAbout({...message,refresh:true},sender);
+ const sent=new URL(relayed.at(-1).url);assert.equal(sent.pathname,'/i/api/graphql/NEWID/AboutAccountQuery');
+ assert.deepEqual(JSON.parse(sent.searchParams.get('variables')),{screen_name:'example',withX:true});assert.equal(sent.searchParams.get('features'),'{"f":true}');
  relayReply={status:200,body:'<html>'};assert.equal((await context.lookupAbout({...message,refresh:true},sender)).error,'bad-response');
  failFetch=false;
  allowed=false;const before=fetches;assert.equal((await context.lookupAbout({...message,refresh:true},sender)).error,'consent-required');assert.equal(fetches,before);

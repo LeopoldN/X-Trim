@@ -1,6 +1,6 @@
 # X Trim privacy policy
 
-Effective December 6, 2026 — version 0.8.1.
+Effective December 6, 2026 — version 0.8.2.
 
 X Trim has no developer-operated backend, analytics, advertising, or error-reporting service. It never sends information to the extension author. Layout, navigation, themes, preferences, and local media-metadata inspection are processed in your browser.
 

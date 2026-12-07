@@ -1,6 +1,22 @@
 // X's public web-client token, not a developer API key. Session headers stay in memory.
 const WEB_TOKEN = 'Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA';
-let queryId = 'XRqGa7EeokUU5kppkh13EA';
+// X's own About request, as last seen: its query ID, the variable that names the account
+// and any other parameters it sends. X's rebuilt app uses another query ID whose request
+// is shaped differently; reusing only its ID with this request's variables got HTTP 422.
+let aboutQuery = {queryId:'XRqGa7EeokUU5kppkh13EA', handleKey:'screenName', variables:{}, params:[]};
+function rememberAboutQuery(href) {
+  try {
+    const url = new URL(href), id = url.pathname.match(/\/graphql\/([^/]+)\/AboutAccountQuery$/)?.[1];
+    if (!id) return;
+    const variables = JSON.parse(url.searchParams.get('variables') || 'null');
+    if (!variables || typeof variables !== 'object' || Array.isArray(variables)) return;
+    // The variable holding the account's @handle; a request without one is not reused.
+    const handleKey = Object.keys(variables).find(key => /^(?:screen_?name|user_?name|handle)$/i.test(key) && typeof variables[key] === 'string' && /^[a-z0-9_]{1,15}$/i.test(variables[key]));
+    if (!handleKey) return;
+    const params = [...url.searchParams].filter(([key]) => key !== 'variables' && /^[a-z_]{1,40}$/i.test(key));
+    aboutQuery = {queryId:id, handleKey, variables, params};
+  } catch {}
+}
 const sessionHeaders = new Map(), pending = new Map(), accountProfiles = new Map();
 let queue = Promise.resolve(), lastStart = 0, accountCooldown = 0;
 const TTL = 24 * 60 * 60 * 1000;
@@ -51,8 +67,7 @@ browser.storage.onChanged.addListener((changes,area)=>{if(area==='local'&&(chang
 browser.permissions.onAdded.addListener(updateAccountCapture);
 browser.permissions.onRemoved.addListener(updateAccountCapture);
 browser.webRequest.onBeforeSendHeaders.addListener(details => {
-  const match = details.url.match(/\/graphql\/([^/]+)\/AboutAccountQuery/);
-  if (match) queryId = match[1];
+  rememberAboutQuery(details.url);
   if (details.tabId < 0 || !captureAccountHeaders) return;
   const allowed = new Set(['authorization','x-csrf-token','x-twitter-auth-type','x-twitter-active-user','x-twitter-client-language']);
   const headers = {};
@@ -99,8 +114,10 @@ async function lookupAbout(message, sender) {
     const latest=await browser.storage.local.get({enabled:true,profileAbout:false,postAbout:false,geoBlocking:false});
     if(!latest.enabled||!latest[scope])return {ok:false,error:'disabled'};
     lastStart = Date.now();
-    const url = new URL('/i/api/graphql/' + queryId + '/AboutAccountQuery', page.origin);
-    url.searchParams.set('variables', JSON.stringify({screenName:handle}));
+    const about = aboutQuery;
+    const url = new URL('/i/api/graphql/' + about.queryId + '/AboutAccountQuery', page.origin);
+    url.searchParams.set('variables', JSON.stringify({...about.variables, [about.handleKey]:handle}));
+    for (const [key, value] of about.params) url.searchParams.set(key, value);
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 12000);
     try {
       let reply;

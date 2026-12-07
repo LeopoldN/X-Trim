@@ -59,7 +59,10 @@ html[data-xtrim-focus] [data-testid="BottomBar"]{display:none!important}
 html[data-xtrim-focus] main[role="main"]{align-items:center!important;flex-grow:1!important;width:100%!important;max-width:none!important}
 html[data-xtrim-focus] main[role="main"] > div{margin:0 auto!important}
 html[data-xtrim-focus] [data-testid="primaryColumn"]{margin-left:auto!important;margin-right:auto!important}
-html[data-xtrim-writer][data-xtrim-route-home] [data-testid="primaryColumn"] section:is([role="region"],[aria-labelledby]),
+/* Writer mode clips the timeline to nothing instead of display:none: with no size, X decides
+   the whole list is on screen and keeps rendering posts behind it (65 within seconds), which
+   made turning writer mode off slow. Clipped, the list keeps its size and stays as it was. */
+html[data-xtrim-writer][data-xtrim-route-home] [data-testid="primaryColumn"] section:is([role="region"],[aria-labelledby]){height:0!important;min-height:0!important;padding:0!important;border:0!important;overflow:hidden!important;visibility:hidden!important}
 html[data-xtrim-writer][data-xtrim-route-home] [data-testid="primaryColumn"] [data-xtrim-home-tabs]{display:none!important}
 /* X's rebuilt app: hide the nav and right columns (marked by layout.js) and center the main column. */
 html[data-xtrim-focus] :is([data-xtrim-x-nav-column],[data-xtrim-x-right]){display:none!important}
